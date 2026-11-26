@@ -20,6 +20,9 @@
   const breadcrumbLabel = document.getElementById("breadcrumb-label");
   const advertsCountBadge = document.getElementById("adverts-count-badge");
   const accessoriesCountBadge = document.getElementById("accessories-count-badge");
+  const newsletterCountBadge = document.getElementById("newsletter-count-badge");
+  const newsletterList = document.getElementById("newsletter-list");
+  const newsletterRefresh = document.getElementById("newsletter-refresh");
 
   // Theme Toggles (both on login screen and header)
   const loginThemeToggle = document.getElementById("login-theme-toggle");
@@ -73,6 +76,7 @@
   let editingAccessory = null;
   let adverts = [];
   let accessories = [];
+  let newsletterSubscribers = [];
   let toastTimer = null;
   let previewPhotoBlobUrl = null;
 
@@ -126,9 +130,12 @@
   // NAVIGATION TAB SWITCHING VIA FIXED SIDEBAR
   // =========================================================
   const tabTitles = {
+    "tab-overview": "Overview",
     "tab-adverts": "Updates & Adverts",
     "tab-accessories": "Sale Items & Catalog",
-    "tab-supabase": "Supabase Database & SQL"
+    "tab-newsletter": "Newsletter Subscribers",
+    "tab-articles": "Articles",
+    "tab-analytics": "Analytics"
   };
 
   function switchTab(tabId) {
@@ -147,6 +154,14 @@
   navItems.forEach((btn) => {
     btn.addEventListener("click", () => {
       switchTab(btn.dataset.tab);
+      if (btn.dataset.tab === "tab-overview") loadOverview();
+    });
+  });
+
+  document.querySelectorAll("[data-open-tab]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const target = document.querySelector(`.sidebar-nav .nav-item[data-tab="${button.dataset.openTab}"]`);
+      if (target) target.click();
     });
   });
 
@@ -183,7 +198,7 @@
     let result = null;
     try { result = await response.json(); } catch (_) {}
     if (!response.ok) {
-      const msg = (result && (result.detail || result.message)) || `Server returned ${response.status}.`;
+      const msg = (result && (result.detail || result.message || result.error)) || `Server returned ${response.status}.`;
       throw new Error(msg);
     }
     return result;
@@ -475,23 +490,313 @@
     target.replaceChildren(fragment);
   }
 
+  function renderNewsletter() {
+    if (!newsletterList) return;
+    if (!newsletterSubscribers.length) {
+      newsletterList.innerHTML = '<tr><td colspan="4" style="padding:24px;color:var(--text-muted);text-align:center">No newsletter subscribers yet.</td></tr>';
+      return;
+    }
+    newsletterList.replaceChildren();
+    newsletterSubscribers.forEach((subscriber) => {
+      const row = document.createElement("tr");
+      row.style.borderBottom = "1px solid var(--border)";
+      const emailCell = document.createElement("td");
+      emailCell.style.padding = "10px";
+      emailCell.textContent = subscriber.email;
+      const sourceCell = document.createElement("td");
+      sourceCell.style.padding = "10px";
+      sourceCell.textContent = subscriber.source || "website";
+      const dateCell = document.createElement("td");
+      dateCell.style.padding = "10px";
+      dateCell.textContent = subscriber.created_at ? new Date(subscriber.created_at).toLocaleString() : "";
+      const actionCell = document.createElement("td");
+      actionCell.style.padding = "10px";
+      const deleteBtn = document.createElement("button");
+      deleteBtn.type = "button";
+      deleteBtn.className = "btn btn-danger btn-sm";
+      deleteBtn.textContent = "Delete";
+      deleteBtn.dataset.newsletterId = subscriber.id;
+      actionCell.appendChild(deleteBtn);
+      row.append(emailCell, sourceCell, dateCell, actionCell);
+      newsletterList.appendChild(row);
+    });
+  }
+
+  if (newsletterRefresh) {
+    newsletterRefresh.addEventListener("click", async () => {
+      try {
+        newsletterSubscribers = await api("/api/admin/newsletter");
+        if (newsletterCountBadge) newsletterCountBadge.textContent = String(newsletterSubscribers.length);
+        renderNewsletter();
+        showToast("Newsletter subscribers refreshed.", "success");
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    });
+  }
+
+  if (newsletterList) {
+    newsletterList.addEventListener("click", async (event) => {
+      const button = event.target.closest("[data-newsletter-id]");
+      if (!button) return;
+      if (!confirm("Remove this newsletter subscriber?")) return;
+      try {
+        await api(`/api/admin/newsletter/${encodeURIComponent(button.dataset.newsletterId)}`, { method: "DELETE" });
+        newsletterSubscribers = await api("/api/admin/newsletter");
+        if (newsletterCountBadge) newsletterCountBadge.textContent = String(newsletterSubscribers.length);
+        renderNewsletter();
+        showToast("Subscriber removed.", "success");
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    });
+  }
+
   // Load Data
   async function loadData() {
     try {
-      const [advs, accs] = await Promise.all([
+      const [advs, accs, subscribers] = await Promise.all([
         api("/api/admin/adverts"),
-        api("/api/admin/accessories")
+        api("/api/admin/accessories"),
+        api("/api/admin/newsletter")
       ]);
       adverts = Array.isArray(advs) ? advs : [];
       accessories = Array.isArray(accs) ? accs : [];
+      newsletterSubscribers = Array.isArray(subscribers) ? subscribers : [];
       advertsCountBadge.textContent = String(adverts.length);
       accessoriesCountBadge.textContent = String(accessories.length);
+      if (newsletterCountBadge) newsletterCountBadge.textContent = String(newsletterSubscribers.length);
       renderRows(adverts, postList, "advert");
       renderRows(accessories, accessoryList, "accessory");
+      renderNewsletter();
     } catch (err) {
       showToast(err.message, "error");
     }
   }
+
+  function escapeHtml(value) {
+    return String(value == null ? "" : value).replace(/[&<>"']/g, (char) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    })[char]);
+  }
+
+  function ovWavePath(pts, w, h, padY) {
+    if (!pts.length) return { line: '', area: '', coords: [] };
+    const max = Math.max(1, ...pts);
+    const coords = pts.map((v, i) => {
+      const x = pts.length === 1 ? w / 2 : (i / (pts.length - 1)) * w;
+      const y = h - padY - ((Number(v) || 0) / max) * (h - padY * 2);
+      return [x, y];
+    });
+    let d = `M ${coords[0][0].toFixed(1)},${coords[0][1].toFixed(1)}`;
+    for (let i = 0; i < coords.length - 1; i++) {
+      const [x1, y1] = coords[i];
+      const [x2, y2] = coords[i + 1];
+      const mx = ((x1 + x2) / 2).toFixed(1);
+      d += ` C ${mx},${y1.toFixed(1)} ${mx},${y2.toFixed(1)} ${x2.toFixed(1)},${y2.toFixed(1)}`;
+    }
+    const area = `${d} L ${coords[coords.length - 1][0].toFixed(1)},${h} L ${coords[0][0].toFixed(1)},${h} Z`;
+    return { line: d, area, coords };
+  }
+
+  function ovRingSvg(pct, color) {
+    const p = Math.max(0, Math.min(100, Math.round(pct)));
+    const r = 28, c = 2 * Math.PI * r;
+    return `<svg viewBox="0 0 68 68" aria-hidden="true"><circle class="ov-ring-bg" cx="34" cy="34" r="${r}"/><circle class="ov-ring-fg" cx="34" cy="34" r="${r}" stroke="${color}" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${(c * (1 - p / 100)).toFixed(1)}"/></svg><div class="ov-ring-num">${p}%</div>`;
+  }
+
+  function ovDotsHtml(filled, colorClass) {
+    const count = Math.max(0, Math.min(5, Math.round(filled)));
+    let html = '';
+    for (let i = 0; i < 5; i++) html += `<i class="${i < count ? colorClass : ''}"></i>`;
+    return html;
+  }
+
+  function renderOverviewChart(series) {
+    const points = Array.isArray(series) ? series.slice(-7) : [];
+    const barsTarget = document.getElementById("ov-pill-bars");
+    const dualTarget = document.getElementById("ov-wave-dual");
+    const miniTarget = document.getElementById("ov-mini-waves");
+
+    if (!points.length) {
+      if (barsTarget) barsTarget.innerHTML = '<div class="ov-empty" style="grid-column:1/-1;padding:18px">No traffic recorded in the last 7 days.</div>';
+      if (dualTarget) dualTarget.innerHTML = '<div class="ov-empty" style="padding:24px">No traffic recorded in the last 7 days.</div>';
+      if (miniTarget) miniTarget.innerHTML = '<div class="ov-empty" style="padding:18px">No daily breakdown yet.</div>';
+      return;
+    }
+
+    const maxViews = Math.max(1, ...points.map((p) => Number(p.views) || 0));
+    if (barsTarget) {
+      barsTarget.innerHTML = points.map((p) => {
+        const v = Number(p.views) || 0;
+        const pct = v > 0 ? Math.max(10, Math.round((v / maxViews) * 100)) : 0;
+        const lbl = escapeHtml(String(p.day || "").slice(5) || String(p.day || ""));
+        return `<div class="ov-cap-col" title="${escapeHtml(p.day)}: ${v} views"><div class="ov-cap-track"><div class="ov-cap-fill" style="height:${pct}%"></div></div><span class="ov-cap-lbl">${lbl}</span></div>`;
+      }).join("");
+    }
+
+    const viewsArr = points.map((p) => Number(p.views) || 0);
+    const visArr = points.map((p) => Number(p.visitors) || 0);
+    const hasAnyTraffic = viewsArr.some((v) => v > 0) || visArr.some((v) => v > 0);
+    const axisHtml = points.map((p) => `<span>${escapeHtml(String(p.day || "").slice(5))}</span>`).join("");
+
+    if (dualTarget) {
+      if (!hasAnyTraffic) {
+        dualTarget.innerHTML = '<div class="ov-empty" style="padding:24px">No visits recorded in the last 7 days.</div>';
+      } else {
+        const w = 320, h = 128;
+        const w1 = ovWavePath(viewsArr, w, h, 18);
+        const w2 = ovWavePath(visArr, w, h, 18);
+        const peakVal = Math.max(...viewsArr);
+        const peakIdx = viewsArr.indexOf(peakVal);
+        const peakPt = w1.coords[peakIdx] || [w / 2, h / 2];
+        const lastPt = w2.coords[w2.coords.length - 1] || [w, h - 18];
+        const lastVis = visArr[visArr.length - 1] || 0;
+        dualTarget.innerHTML = `<svg class="ov-wave-svg" viewBox="0 0 ${w} ${h}" role="img" aria-label="Traffic and visitors trend"><defs><linearGradient id="ov-g-pur" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#a87cff" stop-opacity=".55"/><stop offset="100%" stop-color="#a87cff" stop-opacity=".04"/></linearGradient><linearGradient id="ov-g-pnk" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ff5a91" stop-opacity=".55"/><stop offset="100%" stop-color="#ff5a91" stop-opacity=".04"/></linearGradient></defs><path d="${w1.area}" fill="url(#ov-g-pur)"/><path d="${w1.line}" fill="none" stroke="#9d6bff" stroke-width="2.2"/><path d="${w2.area}" fill="url(#ov-g-pnk)"/><path d="${w2.line}" fill="none" stroke="#ff5a91" stroke-width="2.2"/><circle cx="${peakPt[0].toFixed(1)}" cy="${Math.max(14, peakPt[1]).toFixed(1)}" r="12" fill="#fff" stroke="#e2e8f0"/><text x="${peakPt[0].toFixed(1)}" y="${(Math.max(14, peakPt[1]) + 3.5).toFixed(1)}" text-anchor="middle" font-size="9" font-weight="800" fill="#334155">${peakVal}</text><circle cx="${Math.min(w - 14, lastPt[0]).toFixed(1)}" cy="${Math.max(14, lastPt[1]).toFixed(1)}" r="11" fill="#fff" stroke="#e2e8f0"/><text x="${Math.min(w - 14, lastPt[0]).toFixed(1)}" y="${(Math.max(14, lastPt[1]) + 3.5).toFixed(1)}" text-anchor="middle" font-size="8.5" font-weight="800" fill="#ff4685">${lastVis}</text></svg><div class="ov-wave-axis">${axisHtml}</div><div class="ov-wave-legend"><span><i style="background:#9d6bff"></i>Views</span><span><i style="background:#ff5a91"></i>Visitors</span></div>`;
+      }
+    }
+
+    if (miniTarget) {
+      if (!hasAnyTraffic) {
+        miniTarget.innerHTML = '<div class="ov-empty" style="padding:18px">No daily traffic yet.</div>';
+      } else {
+        const mw = 280, mh = 54;
+        const m1 = ovWavePath(viewsArr, mw, mh, 6);
+        const m2 = ovWavePath(visArr, mw, mh, 6);
+        const sumViews = viewsArr.reduce((a, b) => a + b, 0);
+        const sumVis = visArr.reduce((a, b) => a + b, 0);
+        miniTarget.innerHTML = `<div><div class="ov-mini-wave-lbl"><span>Daily Views (7d)</span><b>${sumViews.toLocaleString()}</b></div><svg class="ov-mini-svg" viewBox="0 0 ${mw} ${mh}"><defs><linearGradient id="ov-mg-yel" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f7c927" stop-opacity=".6"/><stop offset="100%" stop-color="#f7c927" stop-opacity=".05"/></linearGradient></defs><path d="${m1.area}" fill="url(#ov-mg-yel)"/><path d="${m1.line}" fill="none" stroke="#eab308" stroke-width="2"/></svg></div><div><div class="ov-mini-wave-lbl"><span>Daily Visitors (7d)</span><b>${sumVis.toLocaleString()}</b></div><svg class="ov-mini-svg" viewBox="0 0 ${mw} ${mh}"><defs><linearGradient id="ov-mg-mnt" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#20d997" stop-opacity=".6"/><stop offset="100%" stop-color="#20d997" stop-opacity=".05"/></linearGradient></defs><path d="${m2.area}" fill="url(#ov-mg-mnt)"/><path d="${m2.line}" fill="none" stroke="#10b981" stroke-width="2"/></svg></div>`;
+      }
+    }
+  }
+
+  async function loadOverview() {
+    const status = document.getElementById("overview-status");
+    const content = document.getElementById("overview-content");
+    if (!status || !content) return;
+    status.hidden = false;
+    status.className = "ov-loading";
+    status.textContent = "Loading your dashboard…";
+    content.hidden = true;
+    try {
+      const [overviewAdverts, overviewAccessories, overviewSubscribers, overviewArticles] = await Promise.all([
+        api("/api/admin/adverts"),
+        api("/api/admin/accessories"),
+        api("/api/admin/newsletter"),
+        api("/api/admin/articles").catch(() => [])
+      ]);
+      const advertsList = Array.isArray(overviewAdverts) ? overviewAdverts : [];
+      const accessoriesList = Array.isArray(overviewAccessories) ? overviewAccessories : [];
+      const subscribersList = Array.isArray(overviewSubscribers) ? overviewSubscribers : [];
+      const articlesList = Array.isArray(overviewArticles) ? overviewArticles : [];
+
+      const publishedAdverts = advertsList.filter((item) => item.published === 1 || item.published === true || item.published === "1").length;
+      const activeAccessories = accessoriesList.filter((item) => item.is_active === 1 || item.is_active === true || item.is_active === "1").length;
+      const publishedArticles = articlesList.filter((item) => item.published === 1 || item.published === true || item.published === "1").length;
+      const number = (value) => Number(value || 0).toLocaleString();
+
+      const advPct = advertsList.length ? Math.round((publishedAdverts / advertsList.length) * 100) : 0;
+      const accPct = accessoriesList.length ? Math.round((activeAccessories / accessoriesList.length) * 100) : 0;
+      const artPct = articlesList.length ? Math.round((publishedArticles / articlesList.length) * 100) : 0;
+
+      document.getElementById("ov-adverts").textContent = `${number(publishedAdverts)} of ${number(advertsList.length)} published`;
+      document.getElementById("ov-products").textContent = `${number(activeAccessories)} of ${number(accessoriesList.length)} active`;
+      document.getElementById("ov-subscribers").textContent = number(subscribersList.length);
+      document.getElementById("ov-articles").textContent = number(articlesList.length);
+
+      document.getElementById("ov-dots-adv").innerHTML = ovDotsHtml(Math.round(advPct / 20), "mint");
+      document.getElementById("ov-dots-acc").innerHTML = ovDotsHtml(Math.round(accPct / 20), "purple");
+
+      document.getElementById("ov-pct-adv").textContent = `${advPct}%`;
+      document.getElementById("ov-lbl-adv").textContent = `Published adverts (${number(publishedAdverts)}/${number(advertsList.length)})`;
+      document.getElementById("ov-bar-adv").style.width = `${advPct}%`;
+
+      document.getElementById("ov-pct-acc").textContent = `${accPct}%`;
+      document.getElementById("ov-lbl-acc").textContent = `Active catalog (${number(activeAccessories)}/${number(accessoriesList.length)})`;
+      document.getElementById("ov-bar-acc").style.width = `${accPct}%`;
+
+      document.getElementById("ov-ring-adv").innerHTML = ovRingSvg(advPct, "#f7c927");
+      document.getElementById("ov-ring-acc").innerHTML = ovRingSvg(accPct, "#1ee09c");
+      document.getElementById("ov-ring-art").innerHTML = ovRingSvg(artPct, "#8b5cf6");
+
+      content.hidden = false;
+      status.hidden = true;
+
+      try {
+        const analytics = await api("/api/admin/analytics?days=7");
+        const totals = analytics.totals || {};
+        document.getElementById("ov-views").textContent = number(totals.views);
+        document.getElementById("ov-visitors").textContent = number(totals.visitors);
+        document.getElementById("ov-today").textContent = number(totals.todayViews);
+        document.getElementById("ov-today-note").textContent = `${number(totals.todayVisitors)} visitors today`;
+        renderOverviewChart(analytics.series);
+
+        const devices = Array.isArray(analytics.devices) ? analytics.devices : [];
+        const pages = Array.isArray(analytics.pages) ? analytics.pages.slice(0, 5) : [];
+        const arcSource = devices.length ? devices.slice(0, 3) : pages.slice(0, 3);
+        const arcCaption = document.getElementById("ov-arc-caption");
+        if (arcCaption) arcCaption.textContent = devices.length ? "Top device" : "Top page";
+
+        const totalArc = Math.max(1, arcSource.reduce((s, x) => s + (Number(x.n) || 0), 0));
+        const arcColors = ["#9d6bff", "#ff5a91", "#f7c927"];
+        const arcsList = document.getElementById("ov-arcs-list");
+        const arcsSvg = document.getElementById("ov-arcs-svg");
+        const topShareEl = document.getElementById("ov-top-share");
+
+        if (arcsList && arcsSvg && topShareEl) {
+          if (!arcSource.length) {
+            arcsList.innerHTML = '<div class="ov-empty" style="padding:8px">No visitor device data yet.</div>';
+            arcsSvg.innerHTML = '';
+            topShareEl.textContent = '0%';
+          } else {
+            arcsList.innerHTML = arcSource.map((d, idx) => {
+              const pct = Math.round(((Number(d.n) || 0) / totalArc) * 100);
+              return `<div class="ov-arc-row"><div class="ov-arc-name"><i class="ov-arc-dot" style="background:${arcColors[idx]}"></i><span>${escapeHtml(d.name)}</span></div><span class="ov-arc-val">${pct}%</span></div>`;
+            }).join("");
+            topShareEl.textContent = `${Math.round(((Number(arcSource[0].n) || 0) / totalArc) * 100)}%`;
+            const radii = [50, 38, 26];
+            arcsSvg.innerHTML = arcSource.map((d, idx) => {
+              const r = radii[idx];
+              const semi = Math.PI * r;
+              const ratio = (Number(d.n) || 0) / totalArc;
+              return `<path d="M ${60 - r},64 A ${r},${r} 0 0,1 ${60 + r},64" fill="none" stroke="#e9eef7" stroke-width="5" stroke-linecap="round"/><path d="M ${60 - r},64 A ${r},${r} 0 0,1 ${60 + r},64" fill="none" stroke="${arcColors[idx]}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${semi.toFixed(1)}" stroke-dashoffset="${(semi * (1 - ratio)).toFixed(1)}"/>`;
+            }).join("");
+          }
+        }
+
+        const pbTarget = document.getElementById("ov-pages-bars");
+        if (pbTarget) {
+          if (!pages.length) {
+            pbTarget.innerHTML = '<div class="ov-empty" style="grid-column:1/-1;padding:12px">No page visits recorded yet.</div>';
+          } else {
+            const maxP = Math.max(1, ...pages.map((p) => Number(p.n) || 0));
+            pbTarget.innerHTML = pages.map((p) => {
+              const v = Number(p.n) || 0;
+              const pct = v > 0 ? Math.max(10, Math.round((v / maxP) * 100)) : 0;
+              const shortName = String(p.name || "/").replace(/^\//, "").replace(/\.html$/i, "") || "home";
+              return `<div class="ov-pb-col" title="${escapeHtml(p.name)}: ${v} views"><div class="ov-pb-track"><div class="ov-pb-fill" style="height:${pct}%"></div></div><span class="ov-pb-lbl">${escapeHtml(shortName)}</span></div>`;
+            }).join("");
+          }
+        }
+      } catch (analyticsError) {
+        document.getElementById("ov-views").textContent = "—";
+        document.getElementById("ov-visitors").textContent = "—";
+        document.getElementById("ov-today").textContent = "—";
+        document.getElementById("ov-today-note").textContent = "Analytics unavailable";
+        renderOverviewChart([]);
+        const arcsList = document.getElementById("ov-arcs-list");
+        const pbTarget = document.getElementById("ov-pages-bars");
+        if (arcsList) arcsList.innerHTML = `<div class="ov-error" style="padding:8px">${escapeHtml(analyticsError.message)}</div>`;
+        if (pbTarget) pbTarget.innerHTML = `<div class="ov-error" style="grid-column:1/-1;padding:8px">Analytics unavailable</div>`;
+      }
+    } catch (error) {
+      status.className = "ov-error";
+      status.textContent = `Dashboard data could not be loaded: ${error.message}`;
+    }
+  }
+
+  const overviewRefresh = document.getElementById("overview-refresh");
+  if (overviewRefresh) overviewRefresh.addEventListener("click", loadOverview);
 
   // Check Supabase / SQLite System Status
   async function checkSystemStatus() {
@@ -605,6 +910,7 @@
       });
       setSignedIn(true);
       await loadData();
+      await loadOverview();
       await checkSystemStatus();
       showToast("Signed in successfully.", "success");
     } catch (error) {
@@ -786,6 +1092,7 @@
       if (state.authenticated) {
         setSignedIn(true);
         await loadData();
+        await loadOverview();
       } else {
         setSignedIn(false);
       }

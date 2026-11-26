@@ -56,6 +56,12 @@ mkdirSync(dirname(DB_FILE), { recursive: true });
 const db = new DatabaseSync(DB_FILE);
 db.exec(`
   PRAGMA journal_mode = WAL;
+  CREATE TABLE IF NOT EXISTS newsletter_subscribers (
+    id TEXT PRIMARY KEY,
+    email TEXT NOT NULL UNIQUE,
+    source TEXT NOT NULL DEFAULT 'website',
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+  );
   CREATE TABLE IF NOT EXISTS accessories (
     id TEXT PRIMARY KEY, name TEXT NOT NULL, category TEXT NOT NULL,
     description TEXT NOT NULL DEFAULT '', image_url TEXT NOT NULL,
@@ -73,12 +79,18 @@ db.exec(`
 
 for (const col of ['old_price REAL','rating REAL','reviews INTEGER']) { try { db.exec('ALTER TABLE accessories ADD COLUMN ' + col); } catch {} }
 
+/* ARTICLES-FEATURE: table */
+db.exec(`CREATE TABLE IF NOT EXISTS articles (
+  id TEXT PRIMARY KEY, tag TEXT NOT NULL DEFAULT 'Article', title TEXT NOT NULL, excerpt TEXT NOT NULL DEFAULT '',
+  cover_url TEXT, content_html TEXT NOT NULL DEFAULT '', published INTEGER NOT NULL DEFAULT 1,
+  created_at TEXT NOT NULL, updated_at TEXT NOT NULL
+)`);
 const mimeTypes = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8',
   '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp',
   '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.txt': 'text/plain; charset=utf-8',
-  '.woff': 'font/woff', '.woff2': 'font/woff2', '.map': 'application/json'
+  '.mp4': 'video/mp4', '.webm': 'video/webm', '.woff': 'font/woff', '.woff2': 'font/woff2', '.map': 'application/json'
 };
 
 const json = (res, status, value, headers = {}) => {
@@ -341,12 +353,48 @@ async function handle(req, res) {
       sessions.delete(token);
       return json(res, 200, { authenticated: false }, { 'Set-Cookie': 'learnotech_session=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0' });
     }
-    if (req.method === 'GET' && pathname === '/api/adverts') {
+    if (pathname.startsWith('/api/repair-content') || pathname.startsWith('/api/admin/repair-content')) { const rcm = await import('./repair-content.mjs'); if (await rcm.handleRepairContent(req, res, pathname, { db, USE_SUPABASE, SUPABASE_URL, SUPABASE_KEY, SUPABASE_BUCKET, UPLOAD_DIR, json, requireAdmin })) return; }
+  if (req.method === 'GET' && pathname === '/api/adverts') {
       return json(res, 200, await fetchAdverts(true));
     }
     if (req.method === 'GET' && pathname === '/api/accessories') {
       return json(res, 200, await fetchAccessories(true));
     }
+      if (req.method === 'POST' && pathname === '/api/newsletter') {
+        const input = await readJson(req);
+        const email = cleanText(input.email, 254).toLowerCase();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail(res, 400, 'Enter a valid email address.');
+        const source = cleanText(input.source || 'website', 100) || 'website';
+        if (USE_SUPABASE) {
+          try {
+            const existing = await supabaseRest(`/rest/v1/newsletter_subscribers?email=eq.${encodeURIComponent(email)}&select=id&limit=1`);
+            if (Array.isArray(existing) && existing.length) return json(res, 200, { success: true, alreadySubscribed: true, message: 'This email is already subscribed.' });
+            await supabaseRest('/rest/v1/newsletter_subscribers', {
+              method: 'POST',
+              prefer: 'return=minimal',
+              body: JSON.stringify({ id: randomUUID(), email, source })
+            });
+            return json(res, 201, { success: true, alreadySubscribed: false, message: 'You are subscribed.' });
+          } catch (error) {
+            if (!String(error.message || '').includes('newsletter_subscribers')) throw error;
+          }
+        }
+        const existing = db.prepare('SELECT id FROM newsletter_subscribers WHERE email=?').get(email);
+        if (existing) return json(res, 200, { success: true, alreadySubscribed: true, message: 'This email is already subscribed.' });
+        db.prepare('INSERT INTO newsletter_subscribers (id, email, source) VALUES (?, ?, ?)').run(randomUUID(), email, source);
+        return json(res, 201, { success: true, alreadySubscribed: false, message: 'You are subscribed.' });
+      }
+    /* ARTICLES-FEATURE: public routes */
+    if (req.method === 'GET' && pathname === '/api/articles') return json(res, 200, aeList(true));
+    {
+      const am = /^\/api\/articles\/([A-Za-z0-9-]+)$/.exec(pathname);
+      if (req.method === 'GET' && am) {
+        const row = db.prepare('SELECT * FROM articles WHERE id=? AND published=1').get(am[1]);
+        return row ? json(res, 200, row) : fail(res, 404, 'Article not found.');
+      }
+    }
+if (req.method === 'GET' && pathname === '/api/track') return anTrack(req, res, url);
+    if (req.method === 'GET' && pathname === '/api/admin/analytics') { if (!requireAdmin(req, res)) return; try { return json(res, 200, await anBuild(url)); } catch (e) { return json(res, 500, { error: String(e.message || e) }); } }
     if (pathname.startsWith('/api/admin/')) {
       if (!requireAdmin(req, res)) return;
       if (req.method === 'GET' && pathname === '/api/admin/adverts') {
@@ -355,11 +403,36 @@ async function handle(req, res) {
       if (req.method === 'GET' && pathname === '/api/admin/accessories') {
         return json(res, 200, await fetchAccessories(false));
       }
-      const match = /^\/api\/admin\/(adverts|accessories)(?:\/([^/]+))?$/.exec(pathname);
+      if (req.method === 'GET' && pathname === '/api/admin/newsletter') {
+        if (USE_SUPABASE) {
+          try {
+            return json(res, 200, await supabaseRest('/rest/v1/newsletter_subscribers?select=id,email,source,created_at&order=created_at.desc'));
+          } catch (error) {
+            if (!String(error.message || '').includes('newsletter_subscribers')) throw error;
+          }
+        }
+        return json(res, 200, db.prepare('SELECT id, email, source, created_at FROM newsletter_subscribers ORDER BY created_at DESC').all());
+      }
+      const newsletterMatch = /^\/api\/admin\/newsletter\/([A-Za-z0-9-]+)$/.exec(pathname);
+      if (req.method === 'DELETE' && newsletterMatch) {
+        if (USE_SUPABASE) {
+          try {
+            await supabaseRest(`/rest/v1/newsletter_subscribers?id=eq.${encodeURIComponent(newsletterMatch[1])}`, { method: 'DELETE', prefer: 'return=minimal' });
+            return json(res, 200, { success: true });
+          } catch (error) {
+            if (!String(error.message || '').includes('newsletter_subscribers')) throw error;
+          }
+        }
+        db.prepare('DELETE FROM newsletter_subscribers WHERE id=?').run(newsletterMatch[1]);
+        return json(res, 200, { success: true });
+      }
+      if (/^\/api\/admin\/(articles|article-media)(\/|$)/.test(pathname)) return await handleArticlesAdmin(req, res, pathname);
+const match = /^\/api\/admin\/(adverts|accessories)(?:\/([^/]+))?$/.exec(pathname);
       if (match) return await handleAdminItems(req, res, match[1], match[2]);
       return fail(res, 404, 'Admin API route was not found.');
     }
     if (req.method !== 'GET' && req.method !== 'HEAD') return fail(res, 404, 'Page not found.');
+    if (pathname.startsWith('/uploads/') && /\.(mp4|webm)$/i.test(pathname) && aeServeVideo(pathname, req, res)) return;
     if (pathname.startsWith('/uploads/')) return serveUpload(pathname, req, res);
     const routePages = { '/': 'index.html', '/home': 'index.html', '/about': 'about.html', '/about/': 'about.html', '/accessories': 'accessories.html', '/accessories/': 'accessories.html', '/repairs': 'repairs.html', '/repairs/': 'repairs.html', '/admin': 'admin.html', '/admin/': 'admin.html' };
     const relative = routePages[pathname] || pathname.replace(/^\/+/, '');
@@ -372,6 +445,192 @@ async function handle(req, res) {
   }
 }
 
+/* ARTICLES-FEATURE: sanitiser, media upload, video streaming and admin API */
+const _afs = process.getBuiltinModule('node:fs');
+const AE_MAX_VIDEO = 40 * 1024 * 1024;
+const AE_TAGS = new Set(['p','br','h1','h2','h3','h4','strong','b','em','i','u','s','strike','span','div','ul','ol','li','blockquote','hr','a','img','figure','figcaption','video','iframe']);
+const AE_VOID = new Set(['br','hr','img']);
+const AE_EMBED = new Set(['iframe','video']);
+const AE_STYLE_PROPS = new Set(['color','background-color','font-size','font-family','font-weight','font-style','text-decoration','text-decoration-line','text-align','width','max-width','float','margin-left','margin-right','margin-top','margin-bottom','line-height','letter-spacing']);
+const AE_URL_LINK = /^(https?:\/\/|mailto:|tel:|\/(?!\/)|#)/i;
+const AE_URL_MEDIA = /^(https?:\/\/|\/uploads\/)/i;
+const AE_URL_EMBED = /^https:\/\/(www\.youtube(-nocookie)?\.com\/embed\/[A-Za-z0-9_-]{6,15}|player\.vimeo\.com\/video\/\d+)(\?[A-Za-z0-9=&_%.-]*)?$/;
+function aeDecode(v) { return String(v).replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&'); }
+function aeQuote(v) { return '"' + String(v).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;') + '"'; }
+function aeStyle(raw) {
+  const out = [];
+  for (const part of String(raw).split(';')) {
+    const i = part.indexOf(':');
+    if (i < 1) continue;
+    const prop = part.slice(0, i).trim().toLowerCase();
+    const val = part.slice(i + 1).trim();
+    if (!AE_STYLE_PROPS.has(prop) || !val || val.length > 160) continue;
+    if (!/^[#a-zA-Z0-9 .,%()'"+-]+$/.test(val)) continue;
+    if (/url\s*\(|expression|javascript|import|behavior/i.test(val)) continue;
+    out.push(prop + ':' + val);
+  }
+  return out.join(';');
+}
+function aeAttrs(name, raw) {
+  const a = Object.create(null);
+  const re = /([a-zA-Z_:][-a-zA-Z0-9_:.]*)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+)))?/g;
+  let m;
+  while ((m = re.exec(raw))) {
+    const k = m[1].toLowerCase();
+    const v = aeDecode(m[2] !== undefined ? m[2] : m[3] !== undefined ? m[3] : m[4] !== undefined ? m[4] : '');
+    if (!(k in a)) a[k] = v;
+  }
+  let o = '';
+  if (a.class) { const c = a.class.split(/\s+/).filter((x) => /^ae-[a-z0-9-]+$/.test(x)).join(' '); if (c) o += ' class=' + aeQuote(c); }
+  if (a.style) { const s = aeStyle(a.style); if (s) o += ' style=' + aeQuote(s); }
+  if (name === 'a') {
+    const href = (a.href || '').trim();
+    if (AE_URL_LINK.test(href)) { o += ' href=' + aeQuote(href); if (a.target === '_blank') o += ' target="_blank" rel="noopener noreferrer"'; }
+  } else if (name === 'img') {
+    const src = (a.src || '').trim();
+    if (!AE_URL_MEDIA.test(src)) return null;
+    o += ' src=' + aeQuote(src) + ' alt=' + aeQuote(a.alt || '') + ' loading="lazy"';
+  } else if (name === 'video') {
+    const src = (a.src || '').trim();
+    if (!AE_URL_MEDIA.test(src)) return null;
+    o += ' src=' + aeQuote(src) + ' controls playsinline preload="metadata"';
+  } else if (name === 'iframe') {
+    const src = (a.src || '').trim();
+    if (!AE_URL_EMBED.test(src)) return null;
+    o += ' src=' + aeQuote(src) + ' title=' + aeQuote(a.title || 'Video') + ' allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"';
+  }
+  return o;
+}
+function sanitizeArticleHtml(input) {
+  let html = String(input || '').slice(0, 1500000);
+  html = html.replace(/<!--[\s\S]*?-->/g, '').replace(/<(script|style)\b[\s\S]*?<\/\1\s*>/gi, '');
+  const tagRe = /<(\/?)([a-zA-Z][a-zA-Z0-9]*)((?:[^>"']|"[^"]*"|'[^']*')*)>/g;
+  const esc = (s) => s.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const stack = [];
+  let out = '', last = 0, m;
+  while ((m = tagRe.exec(html))) {
+    out += esc(html.slice(last, m.index));
+    last = tagRe.lastIndex;
+    const closing = m[1] === '/';
+    const name = m[2].toLowerCase();
+    if (!AE_TAGS.has(name)) continue;
+    if (closing) {
+      if (AE_VOID.has(name) || AE_EMBED.has(name)) continue;
+      const idx = stack.lastIndexOf(name);
+      if (idx < 0) continue;
+      while (stack.length > idx) out += '</' + stack.pop() + '>';
+      continue;
+    }
+    const attrs = aeAttrs(name, m[3]);
+    if (attrs === null) continue;
+    if (AE_EMBED.has(name)) { out += '<' + name + attrs + '></' + name + '>'; continue; }
+    out += '<' + name + attrs + '>';
+    if (!AE_VOID.has(name)) stack.push(name);
+  }
+  out += esc(html.slice(last));
+  while (stack.length) out += '</' + stack.pop() + '>';
+  return out;
+}
+async function saveArticleMedia(file) {
+  const vids = { 'video/mp4': '.mp4', 'video/webm': '.webm' };
+  const ext = vids[file.type];
+  if (!ext) return await saveMedia(file);
+  if (!file.data.length) throw Object.assign(new Error('Choose a video first.'), { status: 400 });
+  if (file.data.length > AE_MAX_VIDEO) throw Object.assign(new Error('Videos must be 40 MB or smaller.'), { status: 413 });
+  const filename = `${randomUUID()}${ext}`;
+  if (USE_SUPABASE) {
+    const response = await fetch(`${SUPABASE_URL}/storage/v1/object/${SUPABASE_BUCKET}/${filename}`, {
+      method: 'POST',
+      headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, 'Content-Type': file.type, 'x-upsert': 'true' },
+      body: file.data
+    });
+    if (!response.ok) {
+      let msg = '';
+      try { const j = await response.json(); msg = j.message || j.error || JSON.stringify(j); } catch { msg = response.statusText; }
+      throw Object.assign(new Error(`Supabase Storage upload failed: ${msg}`), { status: 502 });
+    }
+    return `${SUPABASE_URL}/storage/v1/object/public/${SUPABASE_BUCKET}/${filename}`;
+  }
+  writeFileSync(join(UPLOAD_DIR, filename), file.data, { flag: 'wx' });
+  return `/uploads/${filename}`;
+}
+function aeServeVideo(pathname, req, res) {
+  const name = pathname.slice('/uploads/'.length);
+  if (!/^[a-f0-9-]+\.(mp4|webm)$/i.test(name)) return false;
+  const file = join(UPLOAD_DIR, name);
+  if (!existsSync(file)) return false;
+  const size = _afs.statSync(file).size;
+  const base = { 'Content-Type': /\.webm$/i.test(name) ? 'video/webm' : 'video/mp4', 'Accept-Ranges': 'bytes', 'Cache-Control': 'public, max-age=3600', 'X-Content-Type-Options': 'nosniff' };
+  const m = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || '');
+  if (m && (m[1] || m[2])) {
+    let start, end;
+    if (m[1]) { start = parseInt(m[1], 10); end = m[2] ? parseInt(m[2], 10) : size - 1; }
+    else { start = Math.max(0, size - parseInt(m[2], 10)); end = size - 1; }
+    end = Math.min(end, size - 1);
+    if (start >= size || start > end) { res.writeHead(416, { 'Content-Range': `bytes */${size}` }); res.end(); return true; }
+    res.writeHead(206, { ...base, 'Content-Range': `bytes ${start}-${end}/${size}`, 'Content-Length': end - start + 1 });
+    if (req.method === 'HEAD') { res.end(); return true; }
+    _afs.createReadStream(file, { start, end }).pipe(res);
+    return true;
+  }
+  res.writeHead(200, { ...base, 'Content-Length': size });
+  if (req.method === 'HEAD') { res.end(); return true; }
+  _afs.createReadStream(file).pipe(res);
+  return true;
+}
+function aeList(publishedOnly) {
+  const cols = 'id,tag,title,excerpt,cover_url,published,created_at,updated_at';
+  return db.prepare(`SELECT ${cols} FROM articles ${publishedOnly ? 'WHERE published=1 ' : ''}ORDER BY created_at DESC`).all();
+}
+async function aeReadJson(req) {
+  try { return JSON.parse((await readBody(req, 3 * 1024 * 1024)).toString('utf8') || '{}'); }
+  catch (error) { if (error.status) throw error; throw Object.assign(new Error('Invalid request data.'), { status: 400 }); }
+}
+async function handleArticlesAdmin(req, res, pathname) {
+  if (pathname === '/api/admin/article-media') {
+    if (req.method !== 'POST') return fail(res, 404, 'Admin API route was not found.');
+    if (!(req.headers['content-type'] || '').toLowerCase().startsWith('multipart/form-data')) return fail(res, 415, 'Upload the file using the editor.');
+    const parsed = parseForm(req, await readBody(req, AE_MAX_VIDEO + 1024 * 1024));
+    if (!parsed.file) return fail(res, 400, 'Choose a file first.');
+    const url = await saveArticleMedia(parsed.file);
+    return json(res, 200, { url, kind: /^video\//.test(parsed.file.type) ? 'video' : 'image' });
+  }
+  const m = /^\/api\/admin\/articles(?:\/([A-Za-z0-9-]+))?$/.exec(pathname);
+  if (!m) return fail(res, 404, 'Admin API route was not found.');
+  let articleId = m[1];
+  if (req.method === 'GET' && !articleId) return json(res, 200, aeList(false));
+  if (req.method === 'GET') {
+    const row = db.prepare('SELECT * FROM articles WHERE id=?').get(articleId);
+    return row ? json(res, 200, row) : fail(res, 404, 'Article not found.');
+  }
+  if (req.method === 'DELETE' && articleId) {
+    db.prepare('DELETE FROM articles WHERE id=?').run(articleId);
+    return json(res, 200, { ok: true });
+  }
+  if ((req.method === 'POST' && !articleId) || (req.method === 'PUT' && articleId)) {
+    const body = await aeReadJson(req);
+    const title = cleanText(body.title, 160);
+    if (!title) return fail(res, 400, 'Enter an article title.');
+    const tag = cleanText(body.tag || 'Article', 40) || 'Article';
+    let cover = cleanText(body.coverUrl, 1000) || null;
+    if (cover && !/^(\/uploads\/|https?:\/\/)/i.test(cover)) cover = null;
+    const content = sanitizeArticleHtml(body.content);
+    const plain = content.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+    if (!plain && !/<(img|video|iframe)\b/i.test(content)) return fail(res, 400, 'Write some content first.');
+    const excerpt = cleanText(body.excerpt, 300) || plain.slice(0, 200);
+    const published = (body.published === false || body.published === 'false' || body.published === 0) ? 0 : 1;
+    const now = new Date().toISOString();
+    if (articleId) {
+      if (!db.prepare('SELECT id FROM articles WHERE id=?').get(articleId)) return fail(res, 404, 'Article not found.');
+      db.prepare('UPDATE articles SET tag=?,title=?,excerpt=?,cover_url=?,content_html=?,published=?,updated_at=? WHERE id=?').run(tag, title, excerpt, cover, content, published, now, articleId);
+    } else {
+      articleId = randomUUID();
+      db.prepare('INSERT INTO articles(id,tag,title,excerpt,cover_url,content_html,published,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?)').run(articleId, tag, title, excerpt, cover, content, published, now, now);
+    }
+    return json(res, 200, db.prepare('SELECT * FROM articles WHERE id=?').get(articleId));
+  }
+  return fail(res, 404, 'Admin API route was not found.');
+}
 async function handleAdminItems(req, res, kind, id) {
   const adverts = kind === 'adverts';
   const table = kind;
@@ -517,6 +776,78 @@ function serveFile(file, req, res) {
   createReadStream(file).pipe(res);
 }
 
+db.exec('CREATE TABLE IF NOT EXISTS page_views (id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER, day TEXT, path TEXT, ref TEXT, device TEXT, vid TEXT)');
+db.exec('CREATE INDEX IF NOT EXISTS idx_pv_day ON page_views(day)');
+function anDay(ms) { return new Date(ms + 7200000).toISOString().slice(0, 10); }
+function anHash(str) { let h = 5381; for (let i = 0; i < str.length; i++) { h = ((h << 5) + h + str.charCodeAt(i)) | 0; } return (h >>> 0).toString(36); }
+function anTrackLocal(req, res, url) {
+  try {
+    const ua = String(req.headers['user-agent'] || '');
+    let p = String(url.searchParams.get('p') || '/').split('?')[0].split('#')[0].slice(0, 120);
+    if (!p.startsWith('/')) p = '/' + p;
+    if (!/bot|spider|crawl|slurp|preview|headless|lighthouse/i.test(ua) && !p.startsWith('/admin') && !p.startsWith('/api')) {
+      let ref = ''; try { ref = new URL(String(url.searchParams.get('r') || '')).hostname.replace(/^www\./, ''); } catch {}
+      const host = String(req.headers.host || '').split(':')[0].replace(/^www\./, ''); if (ref === host) ref = '';
+      const device = /ipad|tablet/i.test(ua) ? 'Tablet' : /mobi|android|iphone/i.test(ua) ? 'Mobile' : 'Desktop';
+      const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
+      const now = Date.now(), day = anDay(now);
+      db.prepare('INSERT INTO page_views (ts,day,path,ref,device,vid) VALUES (?,?,?,?,?,?)').run(now, day, p, ref, device, anHash(ip + '|' + ua + '|' + day));
+    }
+  } catch {}
+  res.writeHead(204, { 'Cache-Control': 'no-store' }); res.end();
+}
+function anBuildLocal(url) {
+  const days = Math.min(365, Math.max(1, parseInt(url.searchParams.get('days'), 10) || 30));
+  const since = anDay(Date.now() - (days - 1) * 86400000);
+  const all = (sql, ...a) => db.prepare(sql).all(...a).map(r => ({ name: r.name, n: Number(r.n) }));
+  const tot = db.prepare('SELECT COUNT(*) v, COUNT(DISTINCT vid) u FROM page_views WHERE day>=?').get(since);
+  const tod = db.prepare('SELECT COUNT(*) v, COUNT(DISTINCT vid) u FROM page_views WHERE day=?').get(anDay(Date.now()));
+  const map = {}; db.prepare('SELECT day, COUNT(*) v, COUNT(DISTINCT vid) u FROM page_views WHERE day>=? GROUP BY day').all(since).forEach(r => { map[r.day] = r; });
+  const series = []; for (let i = days - 1; i >= 0; i--) { const d = anDay(Date.now() - i * 86400000); series.push({ day: d, views: map[d] ? Number(map[d].v) : 0, visitors: map[d] ? Number(map[d].u) : 0 }); }
+  return { days, totals: { views: Number(tot.v), visitors: Number(tot.u), todayViews: Number(tod.v), todayVisitors: Number(tod.u) }, series,
+    pages: all('SELECT path name, COUNT(*) n FROM page_views WHERE day>=? GROUP BY path ORDER BY n DESC LIMIT 10', since),
+    referrers: all("SELECT ref name, COUNT(*) n FROM page_views WHERE day>=? AND ref<>'' GROUP BY ref ORDER BY n DESC LIMIT 8", since),
+    devices: all('SELECT device name, COUNT(*) n FROM page_views WHERE day>=? GROUP BY device ORDER BY n DESC', since) };
+}
+function anUA(ua) {
+  const b = /edg\//i.test(ua) ? 'Edge' : /opr\/|opera/i.test(ua) ? 'Opera' : /samsungbrowser/i.test(ua) ? 'Samsung Internet' : /firefox|fxios/i.test(ua) ? 'Firefox' : /chrome|crios/i.test(ua) ? 'Chrome' : /safari/i.test(ua) ? 'Safari' : 'Other';
+  const o = /windows/i.test(ua) ? 'Windows' : /android/i.test(ua) ? 'Android' : /iphone|ipad|ipod/i.test(ua) ? 'iOS' : /mac os/i.test(ua) ? 'macOS' : /linux|cros/i.test(ua) ? 'Linux' : 'Other';
+  return { b, o };
+}
+function anTrack(req, res, url) {
+  if (!USE_SUPABASE) return anTrackLocal(req, res, url);
+  try {
+    const ua = String(req.headers['user-agent'] || '');
+    const g = (k, n) => String(url.searchParams.get(k) || '').slice(0, n);
+    const pv = g('pv', 32);
+    if (/^[a-z0-9]{8,32}$/.test(pv) && !/bot|spider|crawl|slurp|preview|headless|lighthouse/i.test(ua)) {
+      if (g('e', 3) === 'dur') {
+        const sec = Math.min(3600, Math.max(0, parseInt(g('s', 5), 10) || 0));
+        if (sec) Promise.resolve().then(() => supabaseRest('/rest/v1/page_views?pv_id=eq.' + pv, { method: 'PATCH', body: JSON.stringify({ duration_s: sec }) })).catch(() => {});
+      } else {
+        let p = g('p', 120).split('?')[0].split('#')[0]; if (!p.startsWith('/')) p = '/' + p;
+        if (!p.startsWith('/admin') && !p.startsWith('/api')) {
+          let ref = ''; try { ref = new URL(g('r', 300)).hostname.replace(/^www\./, ''); } catch {}
+          const host = String(req.headers.host || '').split(':')[0].replace(/^www\./, ''); if (ref === host) ref = '';
+          let qs; try { qs = new URLSearchParams(g('q', 300)); } catch { qs = new URLSearchParams(''); }
+          const w = parseInt(g('w', 5), 10) || 0, hh = parseInt(g('h', 5), 10) || 0;
+          const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
+          const now = Date.now(), day = anDay(now), x = anUA(ua);
+          const country = String(req.headers['cf-ipcountry'] || req.headers['x-vercel-ip-country'] || req.headers['x-country-code'] || '').toUpperCase().slice(0, 2);
+          const row = { pv_id: pv, day, path: p, referrer: ref, utm_source: (qs.get('utm_source') || '').slice(0, 60), utm_medium: (qs.get('utm_medium') || '').slice(0, 60), utm_campaign: (qs.get('utm_campaign') || '').slice(0, 80), device: /ipad|tablet/i.test(ua) ? 'Tablet' : /mobi|android|iphone/i.test(ua) ? 'Mobile' : 'Desktop', browser: x.b, os: x.o, screen: (w && hh) ? (w + 'x' + hh) : '', language: g('l', 15), country, tz: g('tz', 40), visitor_id: anHash(ip + '|' + ua + '|' + day) };
+          Promise.resolve().then(() => supabaseRest('/rest/v1/page_views', { method: 'POST', body: JSON.stringify(row) })).catch(() => {});
+        }
+      }
+    }
+  } catch {}
+  res.writeHead(204, { 'Cache-Control': 'no-store' }); res.end();
+}
+async function anBuild(url) {
+  if (!USE_SUPABASE) return anBuildLocal(url);
+  const days = Math.min(365, Math.max(1, parseInt(url.searchParams.get('days'), 10) || 30));
+  const d = await supabaseRest('/rest/v1/rpc/analytics_summary', { method: 'POST', body: JSON.stringify({ p_days: days }) });
+  return Object.assign({ days }, Array.isArray(d) ? d[0] : d);
+}
 createServer(handle).listen(PORT, '0.0.0.0', () => {
   console.log(`Learnotech website is running on port ${PORT}.`);
   console.log(`Database provider: ${USE_SUPABASE ? 'Supabase (' + SUPABASE_URL + ')' : 'Local SQLite (' + DB_FILE + ')'}`);

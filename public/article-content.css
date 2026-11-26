@@ -1,0 +1,38 @@
+/* LEARNOTECH article content: shared by the admin editor and the public article page */
+.ae-content{container-type:inline-size;position:relative;display:block;font:400 1.0625rem/1.75 Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#1b2433;text-align:left;overflow-wrap:break-word}
+.ae-content:after{content:"";display:table;clear:both}
+.ae-content>:first-child{margin-top:0}
+.ae-content p{margin:0 0 1.1em;max-width:none}
+.ae-content h1,.ae-content h2,.ae-content h3,.ae-content h4{max-width:none;color:#13243a;font-weight:700;line-height:1.22;letter-spacing:-.02em;text-shadow:none;clear:both}
+.ae-content h1{margin:1.5em 0 .5em;font-size:2em}
+.ae-content h2{margin:1.5em 0 .5em;font-size:1.6em}
+.ae-content h3{margin:1.4em 0 .45em;font-size:1.3em}
+.ae-content h4{margin:1.3em 0 .4em;font-size:1.1em}
+.ae-content b,.ae-content strong{font-weight:700}
+.ae-content a{color:#1d4ed8;text-decoration:underline;text-underline-offset:3px}
+.ae-content ul,.ae-content ol{margin:0 0 1.1em;padding-left:1.7em}
+.ae-content ul{list-style:disc}
+.ae-content ol{list-style:decimal}
+.ae-content li{margin:.3em 0}
+.ae-content blockquote{margin:1.5em 0;padding:.5em 0 .5em 1.2em;border-left:4px solid #2563eb;color:#475569;font-style:italic}
+.ae-content hr{display:block;height:0;margin:2em 0;border:0;border-top:1px solid #cbd5e1;clear:both}
+.ae-content hr.ae-hr-thin{border-top:1px solid #cbd5e1}
+.ae-content hr.ae-hr-bold{border-top:4px solid #13243a}
+.ae-content hr.ae-hr-dashed{border-top:2px dashed #94a3b8}
+.ae-content hr.ae-hr-dotted{border-top:3px dotted #94a3b8}
+.ae-content hr.ae-hr-double{border-top:4px double #64748b}
+.ae-content hr.ae-hr-short{width:90px;margin-left:auto;margin-right:auto;border-top:4px solid #2563eb}
+.ae-content img{max-width:100%;height:auto}
+.ae-content .ae-fig{display:block;position:relative;width:100%;max-width:100%;margin:1.5em auto}
+.ae-content .ae-fig img,.ae-content .ae-fig video{display:block;width:100%;height:auto;border-radius:6px}
+.ae-content .ae-fig figcaption{margin-top:.55em;color:#64748b;font-size:.86em;line-height:1.5;text-align:center}
+.ae-content .ae-fig figcaption:empty{display:none}
+.ae-content .ae-embed{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:6px;background:#000}
+.ae-content .ae-embed iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.ae-content .ae-pos-left{margin-left:0;margin-right:auto}
+.ae-content .ae-pos-center{margin-left:auto;margin-right:auto}
+.ae-content .ae-pos-right{margin-left:auto;margin-right:0}
+.ae-content .ae-pos-float-left{float:left;margin:.35em 1.6em 1em 0}
+.ae-content .ae-pos-float-right{float:right;margin:.35em 0 1em 1.6em}
+@container (max-width:560px){.ae-content .ae-pos-float-left,.ae-content .ae-pos-float-right{float:none;width:100%!important;margin:1.3em auto}}
+@supports not (container-type:inline-size){@media (max-width:600px){.ae-content .ae-pos-float-left,.ae-content .ae-pos-float-right{float:none;width:100%!important;margin:1.3em auto}}}

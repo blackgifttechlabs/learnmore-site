@@ -350,7 +350,7 @@
     @media (prefers-reduced-motion: reduce) { .scroll-transition-ready main > section:not([hidden]) { opacity: 1; transform: none; transition: none; } }
   .accessories-page .topbar { position: sticky; top: 0; z-index: 120; }
     .accessories-page main { padding-top: 28px; }
-    .accessories-page main > section:not(#accessories) { display: none !important; }
+    .accessories-page main > section:not(#accessories):not(#adverts) { display: none !important; } .accessories-page main > section#adverts:not([hidden]) { display: block !important; width: min(1200px, calc(100% - 32px)); margin: 0 auto; padding: 24px 0 8px; }
       #accessory-grid .service-card, #accessories .service-card { min-height: 0; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; text-align: left; }
     #accessory-grid .service-card:hover, #accessories .service-card:hover { transform: none; box-shadow: none; }
       .search-wrap.ai-hud-component { position: relative; display: flex; align-items: center; min-height: 62px; padding: 4px; overflow: hidden; isolation: isolate; border: 1px solid rgba(0,255,255,.34); border-radius: 15px; background: #050a1a; box-shadow: 0 0 20px rgba(0,255,255,.12); }
@@ -575,11 +575,6 @@ html,body{overflow-x:clip!important}
       </div>
     </section>
 
-    <section class="wrap section advert-section" id="adverts" aria-labelledby="adverts-title" hidden>
-      <div class="section-head"><div><h2 id="adverts-title">Latest updates</h2></div></div>
-      <div class="advert-grid" id="advert-grid"></div>
-    </section>
-
     <section class="wrap section accessory-section" id="accessories" aria-labelledby="accessories-title">
 <div class="shop-top" id="shop-top">
   <div class="shop-cats" id="shop-cats">
@@ -595,13 +590,12 @@ html,body{overflow-x:clip!important}
 <div class="shop-search"><input id="shop-search-input" type="search" placeholder="Search accessories, chargers, cables..." aria-label="Search accessories"><button type="button" id="shop-search-btn" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" stroke-width="2"/><path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
 </div>
 <div class="shop-banner" id="shop-banner">
-<div class="shop-slide is-active" role="img" aria-label="New phones in stock" style="background:url(assets/banners/banner1.jpg) center/cover no-repeat"></div>
-<div class="shop-slide" role="img" aria-label="Accessories sale" style="background:url(assets/banners/banner2.jpg) center/cover no-repeat"></div>
+<div class="shop-slide is-active" role="img" aria-label="Accessories sale" style="background:url(assets/banners/banner2.jpg) center/cover no-repeat"></div>
 <div class="shop-slide" role="img" aria-label="Fast, clear repairs" style="background:url(assets/banners/banner3.jpg) center/cover no-repeat"></div>
 <div class="shop-slide" role="img" aria-label="Cracked screen? We fix it today" style="background:url(assets/banners/banner4.jpg) center/cover no-repeat"></div>
 <div class="shop-slide" role="img" aria-label="Chargers, cables and cases" style="background:url(assets/banners/banner5.jpg) center/cover no-repeat"></div>
   <button type="button" class="shop-bn prev" aria-label="Previous">&#8249;</button><button type="button" class="shop-bn next" aria-label="Next">&#8250;</button>
-  <div class="shop-dots"><i class="on"></i><i></i><i></i><i></i><i></i></div>
+  <div class="shop-dots"><i class="on"></i><i></i><i></i><i></i></div>
 </div>
 <style>.shop-brands{position:relative;background:#fff;margin:0 0 12px;padding:12px 56px 14px}.shop-brands h3{margin:0 0 8px;font-size:1.05rem;font-weight:700;color:#444}.sb-track{display:flex;gap:40px;overflow-x:auto;scroll-behavior:smooth;scrollbar-width:none;align-items:center}.sb-track::-webkit-scrollbar{display:none}.sb-item{flex:0 0 180px;height:70px;display:flex;align-items:center;justify-content:center}.sb-item img{max-width:150px;max-height:50px;object-fit:contain}.sb-item span{font-weight:800;font-size:1.15rem;color:#333;letter-spacing:.02em}/*sbfix*/.sb-arrow{position:absolute;top:calc(12px + 30px + 35px);transform:translateY(-50%);display:flex;align-items:center;justify-content:center;padding:0;width:32px;height:32px;border:0;border-radius:50%;background:#b5b5b5;color:#fff;font-size:1.2rem;line-height:1;cursor:pointer}.sb-arrow.l{left:14px}.sb-arrow.r{right:14px;background:#666}</style>
 <div class="shop-brands" id="shop-brands"><h3>Featured Brands</h3><div class="sb-track" id="sb-track">
@@ -633,7 +627,7 @@ html,body{overflow-x:clip!important}
         
         
         
-      </div></div><p id="shop-empty" hidden>No items found.</p><div class="shop-promos"><a href="https://wa.me/263783060943" target="_blank" rel="noopener noreferrer"><b>Chargers</b><span>Fast and safe</span><em>Chat now</em></a><a href="https://wa.me/263783060943" target="_blank" rel="noopener noreferrer"><b>Cables</b><span>Strong and long</span><em>Chat now</em></a><a href="https://wa.me/263783060943" target="_blank" rel="noopener noreferrer"><b>Cases</b><span>Protect your phone</span><em>Chat now</em></a><a href="https://wa.me/263783060943" target="_blank" rel="noopener noreferrer"><b>Earphones</b><span>Clear sound</span><em>Chat now</em></a></div>
+      </div></div><p id="shop-empty" hidden>No items found.</p><div class="shop-promos"><a class="sp-card" style="background-image:url(/assets/svc-4-charger.jpg)" href="https://wa.me/263783060943?text=Hello%2C%20I%20would%20like%20to%20ask%20about%20chargers." target="_blank" rel="noopener noreferrer"><b>Chargers</b><span>Fast and safe</span></a><a class="sp-card" style="background-image:url(/assets/usb-charging-cable.png)" href="https://wa.me/263783060943?text=Hello%2C%20I%20would%20like%20to%20ask%20about%20cables." target="_blank" rel="noopener noreferrer"><b>Cables</b><span>Strong and long</span></a><a class="sp-card sp-plain" href="https://wa.me/263783060943?text=Hello%2C%20I%20would%20like%20to%20ask%20about%20cases." target="_blank" rel="noopener noreferrer"><b>Cases</b><span>Protect your phone</span></a><a class="sp-card" style="background-image:url(/assets/earphones-headsets.png)" href="https://wa.me/263783060943?text=Hello%2C%20I%20would%20like%20to%20ask%20about%20earphones." target="_blank" rel="noopener noreferrer"><b>Earphones</b><span>Clear sound</span></a></div><h2 class="mac-h">Machines &amp; Tools</h2><div class="mac-grid" id="mac-grid"><article class="mac-card"><img src="/assets/catalog/01-student-biological-microscope.png" alt="Student Biological Microscope" loading="lazy"><h3>Student Biological Microscope</h3><p>Monocular compound microscope</p><a class="mac-wa" href="https://wa.me/263783060943?text=Hello%2C%20I%20would%20like%20to%20ask%20about%20Student%20Biological%20Microscope." target="_blank" rel="noopener noreferrer">Message on WhatsApp</a></article><article class="mac-card"><img src="/assets/catalog/02-binocular-stereo-microscope.png" alt="Binocular Stereo Microscope" loading="lazy"><h3>Binocular Stereo Microscope</h3><p>Large base with red repair mat</p><a class="mac-wa" href="https://wa.me/263783060943?text=Hello%2C%20I%20would%20like%20to%20ask%20about%20Binocular%20Stereo%20Microscope." target="_blank" rel="noopener noreferrer">Message on WhatsApp</a></article><article class="mac-card"><img src="/assets/catalog/03-trinocular-stereo-microscope.png" alt="Trinocular Stereo Microscope" loading="lazy"><h3>Trinocular Stereo Microscope</h3><p>Pillar stand</p><a class="mac-wa" href="https://wa.me/263783060943?text=Hello%2C%20I%20would%20like%20to%20ask%20about%20Trinocular%20Stereo%20Microscope." target="_blank" rel="noopener noreferrer">Message on WhatsApp</a></article><article class="mac-card"><img src="/assets/catalog/04-trinocular-microscope-with-screen.png" alt="Trinocular Microscope with Screen" loading="lazy"><h3>Trinocular Microscope with Screen</h3><p>Mounted tablet display</p><a class="mac-wa" href="https://wa.me/263783060943?text=Hello%2C%20I%20would%20like%20to%20ask%20about%20Trinocular%20Microscope%20with%20Screen." target="_blank" rel="noopener noreferrer">Message on WhatsApp</a></article><article class="mac-card"><img src="/assets/catalog/05-trinocular-microscope-with-monitor.png" alt="Trinocular Microscope with Monitor" loading="lazy"><h3>Trinocular Microscope with Monitor</h3><p>Side-mounted display</p><a class="mac-wa" href="https://wa.me/263783060943?text=Hello%2C%20I%20would%20like%20to%20ask%20about%20Trinocular%20Microscope%20with%20Monitor." target="_blank" rel="noopener noreferrer">Message on WhatsApp</a></article><article class="mac-card"><img src="/assets/catalog/06-binocular-microscope.png" alt="Binocular Microscope" loading="lazy"><h3>Binocular Microscope</h3><p>Pillar stand, flat base</p><a class="mac-wa" href="https://wa.me/263783060943?text=Hello%2C%20I%20would%20like%20to%20ask%20about%20Binocular%20Microscope." target="_blank" rel="noopener noreferrer">Message on WhatsApp</a></article><article class="mac-card"><img src="/assets/catalog/07-trinocular-inspection-microscope.png" alt="Trinocular Inspection Microscope" loading="lazy"><h3>Trinocular Inspection Microscope</h3><p>Wide stage stand</p><a class="mac-wa" href="https://wa.me/263783060943?text=Hello%2C%20I%20would%20like%20to%20ask%20about%20Trinocular%20Inspection%20Microscope." target="_blank" rel="noopener noreferrer">Message on WhatsApp</a></article><article class="mac-card"><img src="/assets/catalog/08-binocular-microscope-with-boom-stand.png" alt="Binocular Microscope with Boom Stand" loading="lazy"><h3>Binocular Microscope with Boom Stand</h3><p>Swing arm on round base</p><a class="mac-wa" href="https://wa.me/263783060943?text=Hello%2C%20I%20would%20like%20to%20ask%20about%20Binocular%20Microscope%20with%20Boom%20Stand." target="_blank" rel="noopener noreferrer">Message on WhatsApp</a></article><article class="mac-card"><img src="/assets/catalog/09-compound-microscope.png" alt="Compound Microscope" loading="lazy"><h3>Compound Microscope</h3><p>Curved base, lab type</p><a class="mac-wa" href="https://wa.me/263783060943?text=Hello%2C%20I%20would%20like%20to%20ask%20about%20Compound%20Microscope." target="_blank" rel="noopener noreferrer">Message on WhatsApp</a></article><article class="mac-card"><img src="/assets/catalog/10-microscope-with-camera.png" alt="Microscope with Camera" loading="lazy"><h3>Microscope with Camera</h3><p>Camera on pillar stand</p><a class="mac-wa" href="https://wa.me/263783060943?text=Hello%2C%20I%20would%20like%20to%20ask%20about%20Microscope%20with%20Camera." target="_blank" rel="noopener noreferrer">Message on WhatsApp</a></article><article class="mac-card"><img src="/assets/catalog/11-trinocular-microscope-with-tablet.png" alt="Trinocular Microscope with Tablet" loading="lazy"><h3>Trinocular Microscope with Tablet</h3><p>Large base with display</p><a class="mac-wa" href="https://wa.me/263783060943?text=Hello%2C%20I%20would%20like%20to%20ask%20about%20Trinocular%20Microscope%20with%20Tablet." target="_blank" rel="noopener noreferrer">Message on WhatsApp</a></article><article class="mac-card"><img src="/assets/catalog/12-microscope-camera-cube.png" alt="Microscope Camera Cube" loading="lazy"><h3>Microscope Camera Cube</h3><p>Compact camera unit</p><a class="mac-wa" href="https://wa.me/263783060943?text=Hello%2C%20I%20would%20like%20to%20ask%20about%20Microscope%20Camera%20Cube." target="_blank" rel="noopener noreferrer">Message on WhatsApp</a></article><article class="mac-card"><img src="/assets/catalog/13-hd-microscope-camera.png" alt="HD Microscope Camera" loading="lazy"><h3>HD Microscope Camera</h3><p>Lens with side panel</p><a class="mac-wa" href="https://wa.me/263783060943?text=Hello%2C%20I%20would%20like%20to%20ask%20about%20HD%20Microscope%20Camera." target="_blank" rel="noopener noreferrer">Message on WhatsApp</a></article><article class="mac-card"><img src="/assets/catalog/14-c-mount-camera.png" alt="C-Mount Camera" loading="lazy"><h3>C-Mount Camera</h3><p>Black body, large lens</p><a class="mac-wa" href="https://wa.me/263783060943?text=Hello%2C%20I%20would%20like%20to%20ask%20about%20C-Mount%20Camera." target="_blank" rel="noopener noreferrer">Message on WhatsApp</a></article><article class="mac-card"><img src="/assets/catalog/15-compact-microscope-camera.png" alt="Compact Microscope Camera" loading="lazy"><h3>Compact Microscope Camera</h3><p>Cube camera</p><a class="mac-wa" href="https://wa.me/263783060943?text=Hello%2C%20I%20would%20like%20to%20ask%20about%20Compact%20Microscope%20Camera." target="_blank" rel="noopener noreferrer">Message on WhatsApp</a></article><article class="mac-card"><img src="/assets/catalog/16-microscope-camera-with-display-panel.png" alt="Microscope Camera with Display Panel" loading="lazy"><h3>Microscope Camera with Display Panel</h3><p>Control buttons on body</p><a class="mac-wa" href="https://wa.me/263783060943?text=Hello%2C%20I%20would%20like%20to%20ask%20about%20Microscope%20Camera%20with%20Display%20Panel." target="_blank" rel="noopener noreferrer">Message on WhatsApp</a></article><article class="mac-card"><img src="/assets/catalog/17-hd-monitor.png" alt="HD Monitor" loading="lazy"><h3>HD Monitor</h3><p>Display for microscope camera</p><a class="mac-wa" href="https://wa.me/263783060943?text=Hello%2C%20I%20would%20like%20to%20ask%20about%20HD%20Monitor." target="_blank" rel="noopener noreferrer">Message on WhatsApp</a></article><article class="mac-card"><img src="/assets/catalog/18-universal-pillar-stand.png" alt="Universal Pillar Stand" loading="lazy"><h3>Universal Pillar Stand</h3><p>Single column, round base</p><a class="mac-wa" href="https://wa.me/263783060943?text=Hello%2C%20I%20would%20like%20to%20ask%20about%20Universal%20Pillar%20Stand." target="_blank" rel="noopener noreferrer">Message on WhatsApp</a></article><article class="mac-card"><img src="/assets/catalog/19-articulated-arm-stand.png" alt="Articulated Arm Stand" loading="lazy"><h3>Articulated Arm Stand</h3><p>Folding arm</p><a class="mac-wa" href="https://wa.me/263783060943?text=Hello%2C%20I%20would%20like%20to%20ask%20about%20Articulated%20Arm%20Stand." target="_blank" rel="noopener noreferrer">Message on WhatsApp</a></article><article class="mac-card"><img src="/assets/catalog/20-dual-pillar-stand.png" alt="Dual Pillar Stand" loading="lazy"><h3>Dual Pillar Stand</h3><p>Two-column stand</p><a class="mac-wa" href="https://wa.me/263783060943?text=Hello%2C%20I%20would%20like%20to%20ask%20about%20Dual%20Pillar%20Stand." target="_blank" rel="noopener noreferrer">Message on WhatsApp</a></article><article class="mac-card"><img src="/assets/catalog/21-microscope-with-side-arm-mount.png" alt="Microscope with Side Arm Mount" loading="lazy"><h3>Microscope with Side Arm Mount</h3><p>Arm-mounted head</p><a class="mac-wa" href="https://wa.me/263783060943?text=Hello%2C%20I%20would%20like%20to%20ask%20about%20Microscope%20with%20Side%20Arm%20Mount." target="_blank" rel="noopener noreferrer">Message on WhatsApp</a></article><article class="mac-card"><img src="/assets/catalog/22-long-boom-arm-stand.png" alt="Long Boom Arm Stand" loading="lazy"><h3>Long Boom Arm Stand</h3><p>Extended horizontal arm</p><a class="mac-wa" href="https://wa.me/263783060943?text=Hello%2C%20I%20would%20like%20to%20ask%20about%20Long%20Boom%20Arm%20Stand." target="_blank" rel="noopener noreferrer">Message on WhatsApp</a></article><article class="mac-card"><img src="/assets/catalog/23-tilting-microscope-stand.png" alt="Tilting Microscope Stand" loading="lazy"><h3>Tilting Microscope Stand</h3><p>Angled head on base plate</p><a class="mac-wa" href="https://wa.me/263783060943?text=Hello%2C%20I%20would%20like%20to%20ask%20about%20Tilting%20Microscope%20Stand." target="_blank" rel="noopener noreferrer">Message on WhatsApp</a></article><article class="mac-card"><img src="/assets/catalog/24-clamp-mount-microscope.png" alt="Clamp Mount Microscope" loading="lazy"><h3>Clamp Mount Microscope</h3><p>Compact arm mount</p><a class="mac-wa" href="https://wa.me/263783060943?text=Hello%2C%20I%20would%20like%20to%20ask%20about%20Clamp%20Mount%20Microscope." target="_blank" rel="noopener noreferrer">Message on WhatsApp</a></article><article class="mac-card"><img src="/assets/catalog/25-auxiliary-barlow-lens.png" alt="Auxiliary Barlow Lens" loading="lazy"><h3>Auxiliary Barlow Lens</h3><p>Lens attachment</p><a class="mac-wa" href="https://wa.me/263783060943?text=Hello%2C%20I%20would%20like%20to%20ask%20about%20Auxiliary%20Barlow%20Lens." target="_blank" rel="noopener noreferrer">Message on WhatsApp</a></article><article class="mac-card"><img src="/assets/catalog/26-digital-microscope-control-box.png" alt="Digital Microscope Control Box" loading="lazy"><h3>Digital Microscope Control Box</h3><p>Screen and ports</p><a class="mac-wa" href="https://wa.me/263783060943?text=Hello%2C%20I%20would%20like%20to%20ask%20about%20Digital%20Microscope%20Control%20Box." target="_blank" rel="noopener noreferrer">Message on WhatsApp</a></article><article class="mac-card"><img src="/assets/catalog/27-repair-station-box.png" alt="Repair Station Box" loading="lazy"><h3>Repair Station Box</h3><p>Multi-port unit</p><a class="mac-wa" href="https://wa.me/263783060943?text=Hello%2C%20I%20would%20like%20to%20ask%20about%20Repair%20Station%20Box." target="_blank" rel="noopener noreferrer">Message on WhatsApp</a></article><article class="mac-card"><img src="/assets/catalog/28-angled-microscope-head.png" alt="Angled Microscope Head" loading="lazy"><h3>Angled Microscope Head</h3><p>Tilted head on mount</p><a class="mac-wa" href="https://wa.me/263783060943?text=Hello%2C%20I%20would%20like%20to%20ask%20about%20Angled%20Microscope%20Head." target="_blank" rel="noopener noreferrer">Message on WhatsApp</a></article><article class="mac-card"><img src="/assets/catalog/29-video-capture-box.png" alt="Video Capture Box" loading="lazy"><h3>Video Capture Box</h3><p>Grey metal unit</p><a class="mac-wa" href="https://wa.me/263783060943?text=Hello%2C%20I%20would%20like%20to%20ask%20about%20Video%20Capture%20Box." target="_blank" rel="noopener noreferrer">Message on WhatsApp</a></article><article class="mac-card"><img src="/assets/catalog/30-compact-camera-unit.png" alt="Compact Camera Unit" loading="lazy"><h3>Compact Camera Unit</h3><p>Small cube body</p><a class="mac-wa" href="https://wa.me/263783060943?text=Hello%2C%20I%20would%20like%20to%20ask%20about%20Compact%20Camera%20Unit." target="_blank" rel="noopener noreferrer">Message on WhatsApp</a></article><article class="mac-card"><img src="/assets/catalog/31-handheld-display-unit.png" alt="Handheld Display Unit" loading="lazy"><h3>Handheld Display Unit</h3><p>White body with screen</p><a class="mac-wa" href="https://wa.me/263783060943?text=Hello%2C%20I%20would%20like%20to%20ask%20about%20Handheld%20Display%20Unit." target="_blank" rel="noopener noreferrer">Message on WhatsApp</a></article><article class="mac-card"><img src="/assets/catalog/32-microscope-camera-with-light.png" alt="Microscope Camera with Light" loading="lazy"><h3>Microscope Camera with Light</h3><p>Black body</p><a class="mac-wa" href="https://wa.me/263783060943?text=Hello%2C%20I%20would%20like%20to%20ask%20about%20Microscope%20Camera%20with%20Light." target="_blank" rel="noopener noreferrer">Message on WhatsApp</a></article><article class="mac-card"><img src="/assets/catalog/33-control-box-with-display.png" alt="Control Box with Display" loading="lazy"><h3>Control Box with Display</h3><p>Dials and screen</p><a class="mac-wa" href="https://wa.me/263783060943?text=Hello%2C%20I%20would%20like%20to%20ask%20about%20Control%20Box%20with%20Display." target="_blank" rel="noopener noreferrer">Message on WhatsApp</a></article><article class="mac-card"><img src="/assets/catalog/34-camera-control-unit.png" alt="Camera Control Unit" loading="lazy"><h3>Camera Control Unit</h3><p>Red knobs</p><a class="mac-wa" href="https://wa.me/263783060943?text=Hello%2C%20I%20would%20like%20to%20ask%20about%20Camera%20Control%20Unit." target="_blank" rel="noopener noreferrer">Message on WhatsApp</a></article><article class="mac-card"><img src="/assets/catalog/35-camera-cube-with-lens.png" alt="Camera Cube with Lens" loading="lazy"><h3>Camera Cube with Lens</h3><p>Teal body</p><a class="mac-wa" href="https://wa.me/263783060943?text=Hello%2C%20I%20would%20like%20to%20ask%20about%20Camera%20Cube%20with%20Lens." target="_blank" rel="noopener noreferrer">Message on WhatsApp</a></article><article class="mac-card"><img src="/assets/catalog/36-objective-lens-ring.png" alt="Objective Lens Ring" loading="lazy"><h3>Objective Lens Ring</h3><p>Large lens attachment</p><a class="mac-wa" href="https://wa.me/263783060943?text=Hello%2C%20I%20would%20like%20to%20ask%20about%20Objective%20Lens%20Ring." target="_blank" rel="noopener noreferrer">Message on WhatsApp</a></article><article class="mac-card"><img src="/assets/catalog/37-camera-with-focus-ring.png" alt="Camera with Focus Ring" loading="lazy"><h3>Camera with Focus Ring</h3><p>Red focus ring</p><a class="mac-wa" href="https://wa.me/263783060943?text=Hello%2C%20I%20would%20like%20to%20ask%20about%20Camera%20with%20Focus%20Ring." target="_blank" rel="noopener noreferrer">Message on WhatsApp</a></article><article class="mac-card"><img src="/assets/catalog/38-video-processor-box.png" alt="Video Processor Box" loading="lazy"><h3>Video Processor Box</h3><p>Teal metal unit</p><a class="mac-wa" href="https://wa.me/263783060943?text=Hello%2C%20I%20would%20like%20to%20ask%20about%20Video%20Processor%20Box." target="_blank" rel="noopener noreferrer">Message on WhatsApp</a></article><article class="mac-card"><img src="/assets/catalog/39-flat-base-plate.png" alt="Flat Base Plate" loading="lazy"><h3>Flat Base Plate</h3><p>Black mounting plate</p><a class="mac-wa" href="https://wa.me/263783060943?text=Hello%2C%20I%20would%20like%20to%20ask%20about%20Flat%20Base%20Plate." target="_blank" rel="noopener noreferrer">Message on WhatsApp</a></article><article class="mac-card"><img src="/assets/catalog/40-dual-arm-stand-clamp.png" alt="Dual Arm Stand Clamp" loading="lazy"><h3>Dual Arm Stand Clamp</h3><p>Cross arm mount</p><a class="mac-wa" href="https://wa.me/263783060943?text=Hello%2C%20I%20would%20like%20to%20ask%20about%20Dual%20Arm%20Stand%20Clamp." target="_blank" rel="noopener noreferrer">Message on WhatsApp</a></article></div>
     </section>
 
     </main>
@@ -819,6 +813,7 @@ requestAnimationFrame(loop);
       });
     }
 
+    if (repairsDropdown && repairsTrigger) {
     function closeRepairsSubmenus() {
       repairsDropdown.querySelectorAll(".submenu-parent").forEach((parent) => {
         parent.classList.remove("open");
@@ -851,6 +846,7 @@ requestAnimationFrame(loop);
     document.addEventListener("keydown", (event) => {
       if (event.key === "Escape") closeRepairsMenu();
     });
+    }
     const repairPanel = document.getElementById("device-repair");
     const modelStep = document.getElementById("model-step");
     const issueStep = document.getElementById("issue-step");
@@ -1072,7 +1068,7 @@ requestAnimationFrame(loop);
       renderModelOptions(activeRepairType, activeBrand);
     });
 
-    repairsDropdown.querySelectorAll("[data-device]").forEach((link) => link.addEventListener("click", (event) => {
+    if (repairsDropdown) repairsDropdown.querySelectorAll("[data-device]").forEach((link) => link.addEventListener("click", (event) => {
       event.preventDefault();
       const brand = link.hasAttribute("data-clear-model") ? "" : (link.dataset.brand || "");
       openRepairBrowser(link.dataset.device, brand);
@@ -1138,7 +1134,7 @@ requestAnimationFrame(loop);
       const content = document.createDocumentFragment();
       items.forEach((item) => {
         const card = document.createElement("article");
-        card.className = "service-card";
+        card.className = "service-card accessory-card has-photo";
         card.dataset.search = [item.name, item.category, item.description].filter(Boolean).join(" ");
 
         const picture = document.createElement("span");
@@ -1186,57 +1182,7 @@ requestAnimationFrame(loop);
       accessoryGrid.replaceChildren(content);
     }
 
-    async function loadAdvertsFromDatabase() {
-      if (!advertGrid || !advertSection) return;
-      const response = await fetch("/api/adverts", { headers: { Accept: "application/json" } });
-      if (!response.ok) throw new Error("Website database returned " + response.status);
-      const items = await response.json();
-      if (!Array.isArray(items) || items.length === 0) {
-        advertGrid.replaceChildren();
-        advertSection.hidden = true;
-        return;
-      }
-      advertSection.hidden = false;
-
-      const content = document.createDocumentFragment();
-      items.forEach((item) => {
-        const card = document.createElement("article");
-        card.className = "advert-card";
-        if (item.image_url) {
-          const imageUrl = safeImageUrl(item.image_url);
-          const image = document.createElement("img");
-          image.className = "advert-photo";
-          image.src = imageUrl;
-          image.alt = String(item.title || "LEARNOTECH update");
-          image.loading = "lazy";
-          if (imageUrl) { card.classList.add("has-advert-image"); card.appendChild(image); }
-        }
-        const label = document.createElement("span");
-        label.className = "advert-label";
-        label.textContent = String(item.tag || "What's new");
-        const title = document.createElement("h3");
-        title.textContent = String(item.title || "Update");
-        const body = document.createElement("p");
-        body.textContent = String(item.body || "Contact us for details.");
-        card.append(label, title, body);
-        const actionUrl = item.button_url ? safeImageUrl(item.button_url) : "";
-        if (actionUrl) {
-          const link = document.createElement("a");
-          link.href = actionUrl;
-          link.textContent = String(item.button_label || "Learn more");
-          if (new URL(actionUrl).origin !== window.location.origin) { link.target = "_blank"; link.rel = "noopener noreferrer"; }
-          card.appendChild(link);
-        }
-        content.appendChild(card);
-      });
-      advertGrid.replaceChildren(content);
-    }
-
     loadAccessoriesFromDatabase().catch((error) => console.warn("Could not load accessories from the website database.", error));
-    loadAdvertsFromDatabase().catch((error) => {
-      if (advertSection) advertSection.hidden = true;
-      console.warn("Could not load updates from the website database.", error);
-    });
 
     document.getElementById("year").textContent = new Date().getFullYear();
   </script>
@@ -1501,7 +1447,8 @@ var tries=0,iv=setInterval(function(){tidy();if(++tries>20)clearInterval(iv)},50
 window.addEventListener('resize',later);
 })();
 </script>
-</body>
+<script src="trolley.js" defer></script>
+<style id="sp-css">.shop-promos{grid-template-columns:repeat(4,1fr)!important;gap:14px!important}.shop-promos a.sp-card{position:relative!important;display:flex!important;flex-direction:column!important;justify-content:flex-end!important;align-items:center!important;min-height:250px!important;padding:20px 16px!important;overflow:hidden!important;border-radius:14px!important;background-color:#13243a!important;background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important;color:#fff!important;text-align:center!important;text-decoration:none!important;box-shadow:0 8px 22px rgba(16,43,82,.22)!important;transition:transform .25s ease!important}.shop-promos a.sp-card.sp-plain{background-image:linear-gradient(135deg,#1d4ed8,#0b1b3a)!important}.shop-promos a.sp-card:before{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.9) 0%,rgba(0,0,0,.6) 38%,rgba(0,0,0,0) 78%);z-index:0}.shop-promos a.sp-card:hover{transform:translateY(-3px)!important}.shop-promos a.sp-card b,.shop-promos a.sp-card span{position:relative;z-index:1;color:#fff!important;display:block!important;text-shadow:0 2px 8px rgba(0,0,0,.6)}.shop-promos a.sp-card b{font-size:1.5rem!important;margin-bottom:4px}.shop-promos a.sp-card span{font-size:1rem!important;opacity:.95}.mac-h{margin:38px 0 16px;text-align:center;color:#102b52;font-size:1.8rem}.mac-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}.mac-card{display:flex;flex-direction:column;background:#fff;border-radius:12px;padding:14px;box-shadow:0 1px 6px rgba(0,0,0,.09)}.mac-card img{display:block;width:100%;aspect-ratio:1/1;object-fit:contain;margin-bottom:10px}.mac-card h3{margin:0 0 4px;font-size:1rem;line-height:1.3;color:#102b52}.mac-card p{margin:0 0 12px;font-size:.85rem;color:#6b7280}.mac-wa{display:block;margin-top:auto;padding:10px;border-radius:999px;background:#25d366;color:#fff!important;text-align:center;font-weight:700;font-size:.85rem;text-decoration:none!important}.mac-wa:hover{background:#1ebe5b}@media(max-width:900px){.shop-promos{grid-template-columns:repeat(2,1fr)!important}}@media(max-width:650px){.mac-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.mac-card{padding:10px}.shop-promos a.sp-card{min-height:200px!important}}</style></body>
 </html>
 
 

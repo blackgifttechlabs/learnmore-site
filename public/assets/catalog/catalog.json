@@ -1,0 +1,322 @@
+[
+    {
+        "n":  1,
+        "img":  "/assets/catalog/01-student-biological-microscope.png",
+        "name":  "Student Biological Microscope",
+        "model":  "",
+        "spec":  "Monocular compound microscope",
+        "size":  ""
+    },
+    {
+        "n":  2,
+        "img":  "/assets/catalog/02-binocular-stereo-microscope.png",
+        "name":  "Binocular Stereo Microscope",
+        "model":  "",
+        "spec":  "Large base with red repair mat",
+        "size":  ""
+    },
+    {
+        "n":  3,
+        "img":  "/assets/catalog/03-trinocular-stereo-microscope.png",
+        "name":  "Trinocular Stereo Microscope",
+        "model":  "",
+        "spec":  "Pillar stand",
+        "size":  ""
+    },
+    {
+        "n":  4,
+        "img":  "/assets/catalog/04-trinocular-microscope-with-screen.png",
+        "name":  "Trinocular Microscope with Screen",
+        "model":  "",
+        "spec":  "Mounted tablet display",
+        "size":  ""
+    },
+    {
+        "n":  5,
+        "img":  "/assets/catalog/05-trinocular-microscope-with-monitor.png",
+        "name":  "Trinocular Microscope with Monitor",
+        "model":  "",
+        "spec":  "Side-mounted display",
+        "size":  ""
+    },
+    {
+        "n":  6,
+        "img":  "/assets/catalog/06-binocular-microscope.png",
+        "name":  "Binocular Microscope",
+        "model":  "",
+        "spec":  "Pillar stand, flat base",
+        "size":  ""
+    },
+    {
+        "n":  7,
+        "img":  "/assets/catalog/07-trinocular-inspection-microscope.png",
+        "name":  "Trinocular Inspection Microscope",
+        "model":  "",
+        "spec":  "Wide stage stand",
+        "size":  ""
+    },
+    {
+        "n":  8,
+        "img":  "/assets/catalog/08-binocular-microscope-with-boom-stand.png",
+        "name":  "Binocular Microscope with Boom Stand",
+        "model":  "",
+        "spec":  "Swing arm on round base",
+        "size":  ""
+    },
+    {
+        "n":  9,
+        "img":  "/assets/catalog/09-compound-microscope.png",
+        "name":  "Compound Microscope",
+        "model":  "",
+        "spec":  "Curved base, lab type",
+        "size":  ""
+    },
+    {
+        "n":  10,
+        "img":  "/assets/catalog/10-microscope-with-camera.png",
+        "name":  "Microscope with Camera",
+        "model":  "",
+        "spec":  "Camera on pillar stand",
+        "size":  ""
+    },
+    {
+        "n":  11,
+        "img":  "/assets/catalog/11-trinocular-microscope-with-tablet.png",
+        "name":  "Trinocular Microscope with Tablet",
+        "model":  "",
+        "spec":  "Large base with display",
+        "size":  ""
+    },
+    {
+        "n":  12,
+        "img":  "/assets/catalog/12-microscope-camera-cube.png",
+        "name":  "Microscope Camera Cube",
+        "model":  "",
+        "spec":  "Compact camera unit",
+        "size":  ""
+    },
+    {
+        "n":  13,
+        "img":  "/assets/catalog/13-hd-microscope-camera.png",
+        "name":  "HD Microscope Camera",
+        "model":  "",
+        "spec":  "Lens with side panel",
+        "size":  ""
+    },
+    {
+        "n":  14,
+        "img":  "/assets/catalog/14-c-mount-camera.png",
+        "name":  "C-Mount Camera",
+        "model":  "",
+        "spec":  "Black body, large lens",
+        "size":  ""
+    },
+    {
+        "n":  15,
+        "img":  "/assets/catalog/15-compact-microscope-camera.png",
+        "name":  "Compact Microscope Camera",
+        "model":  "",
+        "spec":  "Cube camera",
+        "size":  ""
+    },
+    {
+        "n":  16,
+        "img":  "/assets/catalog/16-microscope-camera-with-display-panel.png",
+        "name":  "Microscope Camera with Display Panel",
+        "model":  "",
+        "spec":  "Control buttons on body",
+        "size":  ""
+    },
+    {
+        "n":  17,
+        "img":  "/assets/catalog/17-hd-monitor.png",
+        "name":  "HD Monitor",
+        "model":  "",
+        "spec":  "Display for microscope camera",
+        "size":  ""
+    },
+    {
+        "n":  18,
+        "img":  "/assets/catalog/18-universal-pillar-stand.png",
+        "name":  "Universal Pillar Stand",
+        "model":  "",
+        "spec":  "Single column, round base",
+        "size":  ""
+    },
+    {
+        "n":  19,
+        "img":  "/assets/catalog/19-articulated-arm-stand.png",
+        "name":  "Articulated Arm Stand",
+        "model":  "",
+        "spec":  "Folding arm",
+        "size":  ""
+    },
+    {
+        "n":  20,
+        "img":  "/assets/catalog/20-dual-pillar-stand.png",
+        "name":  "Dual Pillar Stand",
+        "model":  "",
+        "spec":  "Two-column stand",
+        "size":  ""
+    },
+    {
+        "n":  21,
+        "img":  "/assets/catalog/21-microscope-with-side-arm-mount.png",
+        "name":  "Microscope with Side Arm Mount",
+        "model":  "",
+        "spec":  "Arm-mounted head",
+        "size":  ""
+    },
+    {
+        "n":  22,
+        "img":  "/assets/catalog/22-long-boom-arm-stand.png",
+        "name":  "Long Boom Arm Stand",
+        "model":  "",
+        "spec":  "Extended horizontal arm",
+        "size":  ""
+    },
+    {
+        "n":  23,
+        "img":  "/assets/catalog/23-tilting-microscope-stand.png",
+        "name":  "Tilting Microscope Stand",
+        "model":  "",
+        "spec":  "Angled head on base plate",
+        "size":  ""
+    },
+    {
+        "n":  24,
+        "img":  "/assets/catalog/24-clamp-mount-microscope.png",
+        "name":  "Clamp Mount Microscope",
+        "model":  "",
+        "spec":  "Compact arm mount",
+        "size":  ""
+    },
+    {
+        "n":  25,
+        "img":  "/assets/catalog/25-auxiliary-barlow-lens.png",
+        "name":  "Auxiliary Barlow Lens",
+        "model":  "",
+        "spec":  "Lens attachment",
+        "size":  ""
+    },
+    {
+        "n":  26,
+        "img":  "/assets/catalog/26-digital-microscope-control-box.png",
+        "name":  "Digital Microscope Control Box",
+        "model":  "",
+        "spec":  "Screen and ports",
+        "size":  ""
+    },
+    {
+        "n":  27,
+        "img":  "/assets/catalog/27-repair-station-box.png",
+        "name":  "Repair Station Box",
+        "model":  "",
+        "spec":  "Multi-port unit",
+        "size":  ""
+    },
+    {
+        "n":  28,
+        "img":  "/assets/catalog/28-angled-microscope-head.png",
+        "name":  "Angled Microscope Head",
+        "model":  "",
+        "spec":  "Tilted head on mount",
+        "size":  ""
+    },
+    {
+        "n":  29,
+        "img":  "/assets/catalog/29-video-capture-box.png",
+        "name":  "Video Capture Box",
+        "model":  "",
+        "spec":  "Grey metal unit",
+        "size":  ""
+    },
+    {
+        "n":  30,
+        "img":  "/assets/catalog/30-compact-camera-unit.png",
+        "name":  "Compact Camera Unit",
+        "model":  "",
+        "spec":  "Small cube body",
+        "size":  ""
+    },
+    {
+        "n":  31,
+        "img":  "/assets/catalog/31-handheld-display-unit.png",
+        "name":  "Handheld Display Unit",
+        "model":  "",
+        "spec":  "White body with screen",
+        "size":  ""
+    },
+    {
+        "n":  32,
+        "img":  "/assets/catalog/32-microscope-camera-with-light.png",
+        "name":  "Microscope Camera with Light",
+        "model":  "",
+        "spec":  "Black body",
+        "size":  ""
+    },
+    {
+        "n":  33,
+        "img":  "/assets/catalog/33-control-box-with-display.png",
+        "name":  "Control Box with Display",
+        "model":  "",
+        "spec":  "Dials and screen",
+        "size":  ""
+    },
+    {
+        "n":  34,
+        "img":  "/assets/catalog/34-camera-control-unit.png",
+        "name":  "Camera Control Unit",
+        "model":  "",
+        "spec":  "Red knobs",
+        "size":  ""
+    },
+    {
+        "n":  35,
+        "img":  "/assets/catalog/35-camera-cube-with-lens.png",
+        "name":  "Camera Cube with Lens",
+        "model":  "",
+        "spec":  "Teal body",
+        "size":  ""
+    },
+    {
+        "n":  36,
+        "img":  "/assets/catalog/36-objective-lens-ring.png",
+        "name":  "Objective Lens Ring",
+        "model":  "",
+        "spec":  "Large lens attachment",
+        "size":  ""
+    },
+    {
+        "n":  37,
+        "img":  "/assets/catalog/37-camera-with-focus-ring.png",
+        "name":  "Camera with Focus Ring",
+        "model":  "",
+        "spec":  "Red focus ring",
+        "size":  ""
+    },
+    {
+        "n":  38,
+        "img":  "/assets/catalog/38-video-processor-box.png",
+        "name":  "Video Processor Box",
+        "model":  "",
+        "spec":  "Teal metal unit",
+        "size":  ""
+    },
+    {
+        "n":  39,
+        "img":  "/assets/catalog/39-flat-base-plate.png",
+        "name":  "Flat Base Plate",
+        "model":  "",
+        "spec":  "Black mounting plate",
+        "size":  ""
+    },
+    {
+        "n":  40,
+        "img":  "/assets/catalog/40-dual-arm-stand-clamp.png",
+        "name":  "Dual Arm Stand Clamp",
+        "model":  "",
+        "spec":  "Cross arm mount",
+        "size":  ""
+    }
+]
