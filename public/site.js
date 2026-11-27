@@ -1,4 +1,13 @@
 (function(){
+window.ltFetchContent=function(apiPath,staticPath,options){
+options=options||{};
+if(staticPath.charAt(0)!=='/')staticPath='/'+staticPath;
+return fetch(apiPath,Object.assign({},options,{cache:'no-store'})).then(function(r){
+if(r.ok)return r;
+if(r.status===404)return fetch(staticPath,options);
+throw new Error('Content request failed ('+r.status+').');
+}).catch(function(e){if(e instanceof TypeError)return fetch(staticPath,options);throw e;});
+};
 var h='';
 try{var x=new XMLHttpRequest();x.open('GET','header.html',false);x.send();if(x.status===200)h=x.responseText}catch(e){}
 if(!h)return;

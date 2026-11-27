@@ -5,10 +5,20 @@
   function msg(t, bad) { var m = $('rp-msg'); if (!m) return; m.textContent = t; m.style.color = bad ? '#f87171' : '#34d399'; clearTimeout(msg.t); msg.t = setTimeout(function () { m.textContent = ''; }, 5000); }
   function call(path, opt) {
     opt = opt || {}; opt.credentials = 'same-origin';
-    return fetch(path, opt).then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { if (!r.ok) throw new Error(d.error || ('HTTP ' + r.status)); return d; }); });
+    return fetch(path, opt).then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { if (!r.ok) { var e = new Error(d.error || d.detail || ('HTTP ' + r.status)); e.status = r.status; throw e; } return d; }); });
   }
   function post(body) { return call('/api/admin/repair-content', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); }
-  function upload(file) { return call('/api/admin/repair-content/upload', { method: 'POST', headers: { 'Content-Type': file.type }, body: file }); }
+  function upload(file) {
+    return call('/api/admin/media/upload-url', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contentType: file.type, size: file.size }) }).then(function (signed) {
+      return fetch(signed.uploadUrl, { method: 'PUT', headers: { 'Content-Type': file.type }, body: file }).then(function (r) {
+        if (!r.ok) throw new Error('Storage upload failed (' + r.status + ').');
+        return { url: signed.publicUrl };
+      });
+    }).catch(function (error) {
+      if (error.status !== 503 || error.message !== 'Direct uploads require Supabase Storage.') throw error;
+      return call('/api/admin/repair-content/upload', { method: 'POST', headers: { 'Content-Type': file.type }, body: file });
+    });
+  }
   function withImage(fileInput, urlInput) {
     var f = fileInput.files && fileInput.files[0];
     if (!f) return Promise.resolve(urlInput.value.trim());

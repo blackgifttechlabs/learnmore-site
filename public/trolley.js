@@ -94,7 +94,7 @@ if(ft&&ft.parentNode&&!onAcc&&!onHome){var sec=document.createElement('section')
 sec.innerHTML='<div class="tr-in"><div class="tr-hd"><div><h2>Shop our products</h2><p>Tap Add to trolley, then send your whole order on WhatsApp.</p></div>'+(onAcc?'':'<a class="tr-all" href="accessories.html">View all products &rsaquo;</a>')+'</div><div class="tr-chips" id="tr-chips"></div><div class="tr-grid" id="tr-grid"><p class="tr-note">Loading products...</p></div></div>';
 ft.parentNode.insertBefore(sec,ft);}
 if(ft&&'IntersectionObserver' in window){var fab=document.getElementById('tr-fab');if(fab){var footerObserver=new IntersectionObserver(function(entries){fab.classList.toggle('lt-footer-visible',entries.some(function(entry){return entry.isIntersecting;}));},{threshold:.05});footerObserver.observe(ft);}}
-fetch('/api/accessories',{headers:{Accept:'application/json'}}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();}).then(function(a){
+ltFetchContent('/api/accessories','assets/data/accessories.json',{headers:{Accept:'application/json'}}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();}).then(function(a){
 ALL=(Array.isArray(a)?a:[]).filter(function(x){return x&&x.name&&x.is_active!==0&&x.is_active!==false&&x.is_active!=='0';});
 ALL.forEach(function(x){prods[String(x.id)]=x;});chips();grid();}).catch(function(){var g=document.getElementById('tr-grid');if(g)g.innerHTML='<p class="tr-note">Products could not be loaded right now.</p>';});}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();

@@ -5,7 +5,8 @@
   "type": "module",
   "description": "Learnotech phone and device repair website with an Admin upload dashboard.",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "export:static": "node tools/export-static.mjs"
   },
   "engines": {
     "node": ">=22.5.0"

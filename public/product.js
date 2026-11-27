@@ -45,7 +45,7 @@ var rel=all.filter(function(x){return x.image_url!==p.image_url&&x.category===p.
 if(rel.length){var more=el('div','pd-more');more.appendChild(el('h2','','More in '+(p.category||'Accessories')));var row=el('div','pd-row');
 rel.forEach(function(x){var a=link(url(x),'','pd-mini');var i=el('img');i.src=x.image_url;i.alt='';i.loading='lazy';a.appendChild(i);a.appendChild(el('div','',x.name||''));row.appendChild(a)});more.appendChild(row);root.appendChild(more)}
 }
-fetch('/api/accessories',{headers:{Accept:'application/json'}}).then(function(r){return r.json()}).then(function(items){
+ltFetchContent('/api/accessories','assets/data/accessories.json',{headers:{Accept:'application/json'}}).then(function(r){return r.json()}).then(function(items){
 if(!Array.isArray(items))items=[];
 var p=items.filter(function(i){return i.image_url===img})[0]||items[0];
 if(!p){root.appendChild(el('p','pd-empty','Product not found.'));return}

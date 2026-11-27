@@ -36,6 +36,31 @@ CREATE TABLE IF NOT EXISTS public.accessories (
     updated_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now())
 );
 
+CREATE TABLE IF NOT EXISTS public.articles (
+    id TEXT PRIMARY KEY,
+    tag TEXT NOT NULL DEFAULT 'Article',
+    title TEXT NOT NULL,
+    excerpt TEXT NOT NULL DEFAULT '',
+    cover_url TEXT,
+    content_html TEXT NOT NULL DEFAULT '',
+    published INTEGER NOT NULL DEFAULT 1,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now()),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now())
+);
+
+CREATE TABLE IF NOT EXISTS public.repair_content (
+    id TEXT PRIMARY KEY,
+    kind TEXT NOT NULL DEFAULT 'category',
+    title TEXT NOT NULL,
+    description TEXT NOT NULL DEFAULT '',
+    image_url TEXT NOT NULL DEFAULT '',
+    link_url TEXT NOT NULL DEFAULT '',
+    button_label TEXT NOT NULL DEFAULT '',
+    sort_order INTEGER NOT NULL DEFAULT 0,
+    is_active BOOLEAN NOT NULL DEFAULT TRUE,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now())
+);
+
 CREATE TABLE IF NOT EXISTS public.newsletter_subscribers (
     id TEXT PRIMARY KEY,
     email TEXT NOT NULL UNIQUE,
@@ -66,9 +91,13 @@ CREATE TABLE IF NOT EXISTS public.page_views (
 -- 2. Enable Row Level Security (RLS)
 ALTER TABLE public.adverts ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.accessories ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.articles ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.repair_content ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.newsletter_subscribers ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.page_views ENABLE ROW LEVEL SECURITY;
 GRANT SELECT, INSERT, UPDATE, DELETE ON public.page_views TO service_role;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.adverts, public.accessories, public.newsletter_subscribers TO service_role;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.articles, public.repair_content TO service_role;
 
 -- 3. Create Public Read Policies for website visitors
 DO $$
@@ -90,27 +119,18 @@ BEGIN
     END IF;
 END $$;
 
--- 4. Create Full Access Policies for Service Role / Authenticated Backend
-DO $$
-BEGIN
-    IF NOT EXISTS (
-        SELECT 1 FROM pg_policies WHERE tablename = 'adverts' AND policyname = 'Allow all actions for service role on adverts'
-    ) THEN
-        CREATE POLICY "Allow all actions for service role on adverts"
-            ON public.adverts FOR ALL
-            USING (true)
-            WITH CHECK (true);
-    END IF;
+-- 4. Keep writes behind the server-side service role.
+DROP POLICY IF EXISTS "Allow all actions for service role on adverts" ON public.adverts;
+CREATE POLICY "Allow all actions for service role on adverts"
+    ON public.adverts FOR ALL TO service_role
+    USING (true)
+    WITH CHECK (true);
 
-    IF NOT EXISTS (
-        SELECT 1 FROM pg_policies WHERE tablename = 'accessories' AND policyname = 'Allow all actions for service role on accessories'
-    ) THEN
-        CREATE POLICY "Allow all actions for service role on accessories"
-            ON public.accessories FOR ALL
-            USING (true)
-            WITH CHECK (true);
-    END IF;
-END $$;
+DROP POLICY IF EXISTS "Allow all actions for service role on accessories" ON public.accessories;
+CREATE POLICY "Allow all actions for service role on accessories"
+    ON public.accessories FOR ALL TO service_role
+    USING (true)
+    WITH CHECK (true);
 
 -- 5. Set up Storage Bucket: learnotech-media
 -- Creates public bucket if it does not already exist
@@ -119,13 +139,13 @@ VALUES (
     'learnotech-media',
     'learnotech-media',
     true,
-    5242880, -- 5 MB limit
-    ARRAY['image/jpeg', 'image/png', 'image/webp']
+    52428800, -- 50 MB limit for direct signed media uploads
+    ARRAY['image/jpeg', 'image/png', 'image/webp', 'video/mp4', 'video/webm']
 )
 ON CONFLICT (id) DO UPDATE SET
     public = true,
-    file_size_limit = 5242880,
-    allowed_mime_types = ARRAY['image/jpeg', 'image/png', 'image/webp'];
+    file_size_limit = 52428800,
+    allowed_mime_types = ARRAY['image/jpeg', 'image/png', 'image/webp', 'video/mp4', 'video/webm'];
 
 -- Storage Policies for learnotech-media bucket
 DO $$
@@ -139,16 +159,13 @@ BEGIN
             USING (bucket_id = 'learnotech-media');
     END IF;
 
-    -- Upload & Manage Access
-    IF NOT EXISTS (
-        SELECT 1 FROM pg_policies WHERE tablename = 'objects' AND schemaname = 'storage' AND policyname = 'Allow write access to learnotech-media'
-    ) THEN
-        CREATE POLICY "Allow write access to learnotech-media"
-            ON storage.objects FOR ALL
-            USING (bucket_id = 'learnotech-media')
-            WITH CHECK (bucket_id = 'learnotech-media');
-    END IF;
 END $$;
+
+DROP POLICY IF EXISTS "Allow write access to learnotech-media" ON storage.objects;
+CREATE POLICY "Allow write access to learnotech-media"
+    ON storage.objects FOR ALL TO service_role
+    USING (bucket_id = 'learnotech-media')
+    WITH CHECK (bucket_id = 'learnotech-media');
 
 -- 6. Indices for fast querying
 CREATE INDEX IF NOT EXISTS idx_adverts_published_created ON public.adverts (published DESC, created_at DESC);
@@ -157,6 +174,8 @@ CREATE INDEX IF NOT EXISTS idx_newsletter_subscribers_created ON public.newslett
 CREATE INDEX IF NOT EXISTS idx_page_views_day ON public.page_views (day);
 CREATE INDEX IF NOT EXISTS idx_page_views_created ON public.page_views (created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_page_views_visitor_day ON public.page_views (visitor_id, day);
+CREATE INDEX IF NOT EXISTS idx_articles_published_created ON public.articles (published DESC, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_repair_content_sort ON public.repair_content (sort_order ASC, title ASC);
 
 CREATE OR REPLACE FUNCTION public.analytics_summary(p_days INTEGER DEFAULT 30)
 RETURNS JSONB

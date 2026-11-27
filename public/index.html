@@ -1329,16 +1329,9 @@ window.addEventListener('scroll',function(){if(!t){t=true;requestAnimationFrame(
 </details>
 <section class="lt-loop" aria-labelledby="lt-loop-title">
   <h2 id="lt-loop-title">Want to stay in the loop?</h2>
-  <p>Sign up for the latest deals, product news and more from LEARNOTECH.</p>
-  <form class="lt-form" id="lt-form">
-    <input type="email" id="lt-email" placeholder="Enter your email here" aria-label="Email address" required autocomplete="email">
-    <button type="submit">Sign me up!</button>
-  </form>
-  <p id="lt-form-status" aria-live="polite"></p>
+  <p>Contact us on WhatsApp for the latest deals, product news and more from LEARNOTECH.</p>
+  <a class="lt-pill" href="https://wa.me/263783060943?text=Hello%2C%20please%20keep%20me%20updated%20about%20your%20latest%20deals%20and%20news." target="_blank" rel="noopener noreferrer">Message us on WhatsApp</a>
 </section>
-<script>
-(function(){var f=document.getElementById('lt-form');if(!f)return;var input=document.getElementById('lt-email'),status=document.getElementById('lt-form-status'),button=f.querySelector('button');f.addEventListener('submit',async function(e){e.preventDefault();var email=input.value.trim();if(!email)return;button.disabled=true;status.textContent='Signing you up...';try{var r=await fetch('/api/newsletter',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({email:email,source:'homepage newsletter'})});var data=await r.json();if(!r.ok)throw new Error(data.detail||'Could not subscribe.');status.textContent=data.message||'You are subscribed.';if(!data.alreadySubscribed)input.value='';}catch(err){status.textContent=err.message||'Could not subscribe.';}finally{button.disabled=false;}});})();
-</script>
 <!-- /lt-cta -->
 <div class="lt-ecg2" aria-hidden="true"><canvas></canvas></div>
 <script id="lt-ecg2-js">
@@ -1786,10 +1779,10 @@ requestAnimationFrame(loop);
       }
     }
 
-    async function loadAccessoriesFromDatabase() {
+    async function loadAccessoriesFromStaticData() {
       if (!accessoryGrid || !accessorySection) return;
-      const response = await fetch("/api/accessories", { headers: { Accept: "application/json" } });
-      if (!response.ok) throw new Error("Website database returned " + response.status);
+      const response = await ltFetchContent("/api/accessories", "assets/data/accessories.json", { headers: { Accept: "application/json" } });
+      if (!response.ok) throw new Error("Static accessory data returned " + response.status);
       const items = await response.json();
       if (!Array.isArray(items) || items.length === 0) {
         accessoryGrid.replaceChildren();
@@ -1849,7 +1842,7 @@ requestAnimationFrame(loop);
       accessoryGrid.replaceChildren(content);
     }
 
-    loadAccessoriesFromDatabase().catch((error) => console.warn("Could not load accessories from the website database.", error));
+    loadAccessoriesFromStaticData().catch((error) => console.warn("Could not load static accessory data.", error));
 
     document.getElementById("year").textContent = new Date().getFullYear();
     (function () {

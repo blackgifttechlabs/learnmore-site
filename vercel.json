@@ -1,0 +1,13 @@
+{
+  "rewrites": [
+    { "source": "/home", "destination": "/index.html" },
+    { "source": "/about", "destination": "/about.html" },
+    { "source": "/about/", "destination": "/about.html" },
+    { "source": "/accessories", "destination": "/accessories.html" },
+    { "source": "/accessories/", "destination": "/accessories.html" },
+    { "source": "/repairs", "destination": "/repairs.html" },
+    { "source": "/repairs/", "destination": "/repairs.html" },
+    { "source": "/admin", "destination": "/admin.html" },
+    { "source": "/admin/", "destination": "/admin.html" }
+  ]
+}

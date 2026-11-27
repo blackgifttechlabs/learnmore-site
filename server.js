@@ -1,11 +1,13 @@
 import { createServer } from 'node:http';
 import { createReadStream, mkdirSync, unlinkSync, existsSync, writeFileSync, readFileSync } from 'node:fs';
 import { dirname, extname, join, normalize, resolve, sep } from 'node:path';
-import { randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
+import { createHmac, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
-import { fileURLToPath } from 'node:url';
+import { tmpdir } from 'node:os';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
+const IS_VERCEL = process.env.VERCEL === '1';
 
 // Automatically load .env if present
 function loadEnv() {
@@ -34,21 +36,29 @@ function loadEnv() {
 loadEnv();
 
 const STATIC_DIR = resolve(ROOT, 'public');
-const DATA_DIR = resolve(process.env.DATA_DIR || join(ROOT, 'data'));
+const DATA_DIR = resolve(process.env.DATA_DIR || (IS_VERCEL ? join(tmpdir(), 'learnotech-data') : join(ROOT, 'data')));
 const UPLOAD_DIR = join(DATA_DIR, 'uploads');
 const DB_FILE = resolve(process.env.DATABASE_FILE || join(DATA_DIR, 'learnotech.sqlite'));
 const PORT = Number(process.env.PORT || 8080);
 const ADMIN_USER = process.env.LEARNOTECH_ADMIN_USERNAME || 'Kevin';
 const ADMIN_PASSWORD = process.env.LEARNOTECH_ADMIN_PASSWORD || '12345678';
+const SESSION_SECRET = process.env.LEARNOTECH_SESSION_SECRET || randomBytes(32).toString('hex');
 const MAX_IMAGE = 5 * 1024 * 1024;
 const MAX_REQUEST = MAX_IMAGE + 256 * 1024;
-const sessions = new Map();
 
 // Supabase configuration
 const SUPABASE_URL = (process.env.SUPABASE_URL || '').replace(/\/+$/, '');
 const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_KEY || process.env.SUPABASE_ANON_KEY || '';
 const SUPABASE_BUCKET = process.env.SUPABASE_STORAGE_BUCKET || 'learnotech-media';
 const USE_SUPABASE = Boolean(SUPABASE_URL && SUPABASE_KEY);
+const VERCEL_CONFIG_MISSING = [
+  !SUPABASE_URL && 'SUPABASE_URL',
+  !process.env.SUPABASE_SERVICE_ROLE_KEY && 'SUPABASE_SERVICE_ROLE_KEY',
+  !process.env.LEARNOTECH_ADMIN_USERNAME && 'LEARNOTECH_ADMIN_USERNAME',
+  !process.env.LEARNOTECH_ADMIN_PASSWORD && 'LEARNOTECH_ADMIN_PASSWORD',
+  !process.env.LEARNOTECH_SESSION_SECRET && 'LEARNOTECH_SESSION_SECRET',
+  process.env.LEARNOTECH_SESSION_SECRET && process.env.LEARNOTECH_SESSION_SECRET.length < 32 && 'LEARNOTECH_SESSION_SECRET (at least 32 characters)'
+].filter(Boolean);
 
 // Always ensure local directories exist as fallback
 mkdirSync(UPLOAD_DIR, { recursive: true });
@@ -113,10 +123,12 @@ function cookieValue(req, key) {
 }
 function isAdmin(req) {
   const token = cookieValue(req, 'learnotech_session');
-  const expiry = sessions.get(token);
-  if (!token || !expiry) return false;
-  if (expiry < Date.now()) { sessions.delete(token); return false; }
-  return true;
+  const [expiry, signature] = token.split('.');
+  if (!/^\d+$/.test(expiry || '') || !/^[a-f0-9]{64}$/.test(signature || '') || Number(expiry) < Date.now()) return false;
+  const expected = createHmac('sha256', SESSION_SECRET).update(expiry).digest('hex');
+  const supplied = Buffer.from(signature, 'hex');
+  const verified = Buffer.from(expected, 'hex');
+  return supplied.length === verified.length && timingSafeEqual(supplied, verified);
 }
 function requireAdmin(req, res) {
   if (isAdmin(req)) return true;
@@ -254,6 +266,67 @@ async function saveSupabaseImage(file) {
   return `${SUPABASE_URL}/storage/v1/object/public/${SUPABASE_BUCKET}/${filename}`;
 }
 
+async function createSupabaseUploadUrl(input) {
+  const extensions = {
+    'image/jpeg': '.jpg',
+    'image/png': '.png',
+    'image/webp': '.webp',
+    'video/mp4': '.mp4',
+    'video/webm': '.webm'
+  };
+  const type = String(input.contentType || '').toLowerCase();
+  const extension = extensions[type];
+  if (!extension) throw Object.assign(new Error('Use a JPG, PNG, WebP, MP4, or WebM file.'), { status: 415 });
+  const maxBytes = type.startsWith('video/') ? 40 * 1024 * 1024 : MAX_IMAGE;
+  const size = Number(input.size);
+  if (!Number.isSafeInteger(size) || size < 1 || size > maxBytes) {
+    throw Object.assign(new Error(`The selected file must be no larger than ${Math.floor(maxBytes / 1024 / 1024)} MB.`), { status: 413 });
+  }
+
+  const filename = `${randomUUID()}${extension}`;
+  const signUrl = `${SUPABASE_URL}/storage/v1/object/upload/sign/${encodeURIComponent(SUPABASE_BUCKET)}/${filename}`;
+  const response = await fetch(signUrl, {
+    method: 'POST',
+    headers: {
+      apikey: SUPABASE_KEY,
+      Authorization: `Bearer ${SUPABASE_KEY}`,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({ upsert: true })
+  });
+  if (!response.ok) {
+    const detail = await response.text();
+    throw Object.assign(new Error(`Could not prepare the media upload: ${detail || response.statusText}`), { status: 502 });
+  }
+
+  const result = await response.json();
+  let signedUrl = result.signedURL || result.signedUrl || result.url;
+  if (typeof signedUrl !== 'string' || !signedUrl) {
+    throw Object.assign(new Error('Storage did not return a signed upload URL.'), { status: 502 });
+  }
+  if (result.token && !/[?&]token=/.test(signedUrl)) {
+    signedUrl += `${signedUrl.includes('?') ? '&' : '?'}token=${encodeURIComponent(result.token)}`;
+  }
+  const storageOrigin = new URL(SUPABASE_URL).origin;
+  let uploadUrl;
+  if (/^https?:\/\//i.test(signedUrl)) {
+    uploadUrl = new URL(signedUrl);
+  } else {
+    const path = signedUrl.startsWith('/storage/v1/')
+      ? signedUrl
+      : `/storage/v1${signedUrl.startsWith('/') ? signedUrl : `/${signedUrl}`}`;
+    uploadUrl = new URL(path, storageOrigin);
+  }
+  if (uploadUrl.origin !== storageOrigin) {
+    throw Object.assign(new Error('Storage returned an invalid upload URL.'), { status: 502 });
+  }
+
+  return {
+    uploadUrl: uploadUrl.href,
+    publicUrl: `${SUPABASE_URL}/storage/v1/object/public/${encodeURIComponent(SUPABASE_BUCKET)}/${filename}`
+  };
+}
+
 async function deleteSupabaseImage(url) {
   if (!url) return;
   const publicPrefix = `${SUPABASE_URL}/storage/v1/object/public/${SUPABASE_BUCKET}/`;
@@ -326,6 +399,9 @@ async function handle(req, res) {
   const url = new URL(req.url || '/', `http://${req.headers.host || 'localhost'}`);
   const pathname = decodeURIComponent(url.pathname);
   try {
+    if (IS_VERCEL && VERCEL_CONFIG_MISSING.length) {
+      return fail(res, 503, `Set these Vercel environment variables before using the API: ${VERCEL_CONFIG_MISSING.join(', ')}.`);
+    }
     if (req.method === 'GET' && pathname === '/api/admin/session') {
       return json(res, 200, { authenticated: isAdmin(req) });
     }
@@ -338,19 +414,23 @@ async function handle(req, res) {
         supabaseUrl: SUPABASE_URL ? SUPABASE_URL.replace(/:\/\/.*@/, '://') : null
       });
     }
+    if (pathname === '/api/admin/media/upload-url') {
+      if (req.method !== 'POST') return fail(res, 405, 'Method not allowed.');
+      if (!requireAdmin(req, res)) return;
+      if (!USE_SUPABASE) return fail(res, 503, 'Direct uploads require Supabase Storage.');
+      return json(res, 200, await createSupabaseUploadUrl(await readJson(req)));
+    }
     if (req.method === 'POST' && pathname === '/api/admin/login') {
       const input = await readJson(req);
       if (String(input.username ?? '') !== ADMIN_USER || !passwordMatches(input.password)) {
         return fail(res, 401, 'Admin username or password is incorrect.');
       }
-      const token = randomBytes(32).toString('hex');
-      sessions.set(token, Date.now() + 12 * 60 * 60 * 1000);
-      const secure = req.headers['x-forwarded-proto'] === 'https' ? '; Secure' : '';
-      return json(res, 200, { authenticated: true }, { 'Set-Cookie': `learnotech_session=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=43200${secure}` });
+      const expiry = String(Date.now() + 12 * 60 * 60 * 1000);
+      const signature = createHmac('sha256', SESSION_SECRET).update(expiry).digest('hex');
+      const secure = IS_VERCEL || req.headers['x-forwarded-proto'] === 'https' ? '; Secure' : '';
+      return json(res, 200, { authenticated: true }, { 'Set-Cookie': `learnotech_session=${expiry}.${signature}; Path=/; HttpOnly; SameSite=Lax; Max-Age=43200${secure}` });
     }
     if (req.method === 'POST' && pathname === '/api/admin/logout') {
-      const token = cookieValue(req, 'learnotech_session');
-      sessions.delete(token);
       return json(res, 200, { authenticated: false }, { 'Set-Cookie': 'learnotech_session=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0' });
     }
     if (pathname.startsWith('/api/repair-content') || pathname.startsWith('/api/admin/repair-content')) { const rcm = await import('./repair-content.mjs'); if (await rcm.handleRepairContent(req, res, pathname, { db, USE_SUPABASE, SUPABASE_URL, SUPABASE_KEY, SUPABASE_BUCKET, UPLOAD_DIR, json, requireAdmin })) return; }
@@ -385,12 +465,12 @@ async function handle(req, res) {
         return json(res, 201, { success: true, alreadySubscribed: false, message: 'You are subscribed.' });
       }
     /* ARTICLES-FEATURE: public routes */
-    if (req.method === 'GET' && pathname === '/api/articles') return json(res, 200, aeList(true));
+    if (req.method === 'GET' && pathname === '/api/articles') return json(res, 200, await aeList(true));
     {
       const am = /^\/api\/articles\/([A-Za-z0-9-]+)$/.exec(pathname);
       if (req.method === 'GET' && am) {
-        const row = db.prepare('SELECT * FROM articles WHERE id=? AND published=1').get(am[1]);
-        return row ? json(res, 200, row) : fail(res, 404, 'Article not found.');
+        const row = await fetchSingleItem('articles', am[1]);
+        return row && Number(row.published) === 1 ? json(res, 200, row) : fail(res, 404, 'Article not found.');
       }
     }
 if (req.method === 'GET' && pathname === '/api/track') return anTrack(req, res, url);
@@ -578,8 +658,12 @@ function aeServeVideo(pathname, req, res) {
   _afs.createReadStream(file).pipe(res);
   return true;
 }
-function aeList(publishedOnly) {
+async function aeList(publishedOnly) {
   const cols = 'id,tag,title,excerpt,cover_url,published,created_at,updated_at';
+  if (USE_SUPABASE) {
+    const filter = publishedOnly ? '&published=eq.1' : '';
+    return await supabaseRest(`/rest/v1/articles?select=${cols}${filter}&order=created_at.desc`);
+  }
   return db.prepare(`SELECT ${cols} FROM articles ${publishedOnly ? 'WHERE published=1 ' : ''}ORDER BY created_at DESC`).all();
 }
 async function aeReadJson(req) {
@@ -598,13 +682,17 @@ async function handleArticlesAdmin(req, res, pathname) {
   const m = /^\/api\/admin\/articles(?:\/([A-Za-z0-9-]+))?$/.exec(pathname);
   if (!m) return fail(res, 404, 'Admin API route was not found.');
   let articleId = m[1];
-  if (req.method === 'GET' && !articleId) return json(res, 200, aeList(false));
+  if (req.method === 'GET' && !articleId) return json(res, 200, await aeList(false));
   if (req.method === 'GET') {
-    const row = db.prepare('SELECT * FROM articles WHERE id=?').get(articleId);
+    const row = await fetchSingleItem('articles', articleId);
     return row ? json(res, 200, row) : fail(res, 404, 'Article not found.');
   }
   if (req.method === 'DELETE' && articleId) {
-    db.prepare('DELETE FROM articles WHERE id=?').run(articleId);
+    if (USE_SUPABASE) {
+      await supabaseRest(`/rest/v1/articles?id=eq.${encodeURIComponent(articleId)}`, { method: 'DELETE' });
+    } else {
+      db.prepare('DELETE FROM articles WHERE id=?').run(articleId);
+    }
     return json(res, 200, { ok: true });
   }
   if ((req.method === 'POST' && !articleId) || (req.method === 'PUT' && articleId)) {
@@ -621,13 +709,23 @@ async function handleArticlesAdmin(req, res, pathname) {
     const published = (body.published === false || body.published === 'false' || body.published === 0) ? 0 : 1;
     const now = new Date().toISOString();
     if (articleId) {
-      if (!db.prepare('SELECT id FROM articles WHERE id=?').get(articleId)) return fail(res, 404, 'Article not found.');
-      db.prepare('UPDATE articles SET tag=?,title=?,excerpt=?,cover_url=?,content_html=?,published=?,updated_at=? WHERE id=?').run(tag, title, excerpt, cover, content, published, now, articleId);
+      if (!await fetchSingleItem('articles', articleId)) return fail(res, 404, 'Article not found.');
+      const values = { tag, title, excerpt, cover_url: cover, content_html: content, published, updated_at: now };
+      if (USE_SUPABASE) {
+        await supabaseRest(`/rest/v1/articles?id=eq.${encodeURIComponent(articleId)}`, { method: 'PATCH', body: JSON.stringify(values) });
+      } else {
+        db.prepare('UPDATE articles SET tag=?,title=?,excerpt=?,cover_url=?,content_html=?,published=?,updated_at=? WHERE id=?').run(tag, title, excerpt, cover, content, published, now, articleId);
+      }
     } else {
       articleId = randomUUID();
-      db.prepare('INSERT INTO articles(id,tag,title,excerpt,cover_url,content_html,published,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?)').run(articleId, tag, title, excerpt, cover, content, published, now, now);
+      const values = { id: articleId, tag, title, excerpt, cover_url: cover, content_html: content, published, created_at: now, updated_at: now };
+      if (USE_SUPABASE) {
+        await supabaseRest('/rest/v1/articles', { method: 'POST', body: JSON.stringify(values) });
+      } else {
+        db.prepare('INSERT INTO articles(id,tag,title,excerpt,cover_url,content_html,published,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?)').run(articleId, tag, title, excerpt, cover, content, published, now, now);
+      }
     }
-    return json(res, 200, db.prepare('SELECT * FROM articles WHERE id=?').get(articleId));
+    return json(res, 200, await fetchSingleItem('articles', articleId));
   }
   return fail(res, 404, 'Admin API route was not found.');
 }
@@ -637,16 +735,22 @@ async function handleAdminItems(req, res, kind, id) {
   const route = adverts ? 'advert' : 'accessory';
   if ((!id && req.method === 'POST') || (id && req.method === 'PUT')) {
     const contentType = req.headers['content-type'] || '';
-    if (!contentType.toLowerCase().startsWith('multipart/form-data')) return fail(res, 415, 'Submit the item using the upload form.');
-    const parsed = parseForm(req, await readBody(req));
+    let parsed;
+    if (contentType.toLowerCase().startsWith('multipart/form-data')) {
+      parsed = parseForm(req, await readBody(req));
+    } else if (contentType.toLowerCase().startsWith('application/json')) {
+      parsed = { fields: await readJson(req), file: null };
+    } else {
+      return fail(res, 415, 'Submit item data as JSON or use the upload form.');
+    }
     const f = parsed.fields;
     const old = id ? await fetchSingleItem(table, id) : null;
     if (id && !old) return fail(res, 404, `${route === 'advert' ? 'Advert' : 'Item'} was not found.`);
 
-    let imageUrl = null;
+    let imageUrl = cleanText(f.imageUrl || f.image_url, 2048) || null;
     if (parsed.file) {
       imageUrl = await saveMedia(parsed.file);
-    } else {
+    } else if (!imageUrl) {
       imageUrl = old?.image_url || null;
     }
 
@@ -814,7 +918,7 @@ function anUA(ua) {
   const o = /windows/i.test(ua) ? 'Windows' : /android/i.test(ua) ? 'Android' : /iphone|ipad|ipod/i.test(ua) ? 'iOS' : /mac os/i.test(ua) ? 'macOS' : /linux|cros/i.test(ua) ? 'Linux' : 'Other';
   return { b, o };
 }
-function anTrack(req, res, url) {
+async function anTrack(req, res, url) {
   if (!USE_SUPABASE) return anTrackLocal(req, res, url);
   try {
     const ua = String(req.headers['user-agent'] || '');
@@ -823,7 +927,7 @@ function anTrack(req, res, url) {
     if (/^[a-z0-9]{8,32}$/.test(pv) && !/bot|spider|crawl|slurp|preview|headless|lighthouse/i.test(ua)) {
       if (g('e', 3) === 'dur') {
         const sec = Math.min(3600, Math.max(0, parseInt(g('s', 5), 10) || 0));
-        if (sec) Promise.resolve().then(() => supabaseRest('/rest/v1/page_views?pv_id=eq.' + pv, { method: 'PATCH', body: JSON.stringify({ duration_s: sec }) })).catch(() => {});
+        if (sec) await supabaseRest('/rest/v1/page_views?pv_id=eq.' + pv, { method: 'PATCH', body: JSON.stringify({ duration_s: sec }) });
       } else {
         let p = g('p', 120).split('?')[0].split('#')[0]; if (!p.startsWith('/')) p = '/' + p;
         if (!p.startsWith('/admin') && !p.startsWith('/api')) {
@@ -835,11 +939,13 @@ function anTrack(req, res, url) {
           const now = Date.now(), day = anDay(now), x = anUA(ua);
           const country = String(req.headers['cf-ipcountry'] || req.headers['x-vercel-ip-country'] || req.headers['x-country-code'] || '').toUpperCase().slice(0, 2);
           const row = { pv_id: pv, day, path: p, referrer: ref, utm_source: (qs.get('utm_source') || '').slice(0, 60), utm_medium: (qs.get('utm_medium') || '').slice(0, 60), utm_campaign: (qs.get('utm_campaign') || '').slice(0, 80), device: /ipad|tablet/i.test(ua) ? 'Tablet' : /mobi|android|iphone/i.test(ua) ? 'Mobile' : 'Desktop', browser: x.b, os: x.o, screen: (w && hh) ? (w + 'x' + hh) : '', language: g('l', 15), country, tz: g('tz', 40), visitor_id: anHash(ip + '|' + ua + '|' + day) };
-          Promise.resolve().then(() => supabaseRest('/rest/v1/page_views', { method: 'POST', body: JSON.stringify(row) })).catch(() => {});
+          await supabaseRest('/rest/v1/page_views', { method: 'POST', body: JSON.stringify(row) });
         }
       }
     }
-  } catch {}
+  } catch (error) {
+    console.warn('Could not save an analytics event:', error.message);
+  }
   res.writeHead(204, { 'Cache-Control': 'no-store' }); res.end();
 }
 async function anBuild(url) {
@@ -848,9 +954,13 @@ async function anBuild(url) {
   const d = await supabaseRest('/rest/v1/rpc/analytics_summary', { method: 'POST', body: JSON.stringify({ p_days: days }) });
   return Object.assign({ days }, Array.isArray(d) ? d[0] : d);
 }
-createServer(handle).listen(PORT, '0.0.0.0', () => {
-  console.log(`Learnotech website is running on port ${PORT}.`);
-  console.log(`Database provider: ${USE_SUPABASE ? 'Supabase (' + SUPABASE_URL + ')' : 'Local SQLite (' + DB_FILE + ')'}`);
-  console.log(`Storage provider: ${USE_SUPABASE ? 'Supabase Bucket (' + SUPABASE_BUCKET + ')' : 'Local (' + UPLOAD_DIR + ')'}`);
-  console.log(`Admin sign-in: http://localhost:${PORT}/admin`);
-});
+export default handle;
+
+if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {
+  createServer(handle).listen(PORT, '0.0.0.0', () => {
+    console.log(`Learnotech website is running on port ${PORT}.`);
+    console.log(`Database provider: ${USE_SUPABASE ? 'Supabase (' + SUPABASE_URL + ')' : 'Local SQLite (' + DB_FILE + ')'}`);
+    console.log(`Storage provider: ${USE_SUPABASE ? 'Supabase Bucket (' + SUPABASE_BUCKET + ')' : 'Local (' + UPLOAD_DIR + ')'}`);
+    console.log(`Admin sign-in: http://localhost:${PORT}/admin`);
+  });
+}

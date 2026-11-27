@@ -161,7 +161,11 @@
     return fetch(url, opts).then(function (r) {
       return r.text().then(function (t) {
         var d = {}; try { d = JSON.parse(t); } catch (e) {}
-        if (!r.ok) throw new Error(d.error || d.message || (r.status === 401 ? 'Sign in to the Admin page first.' : 'Request failed (' + r.status + ')'));
+        if (!r.ok) {
+          var error = new Error(d.error || d.detail || d.message || (r.status === 401 ? 'Sign in to the Admin page first.' : 'Request failed (' + r.status + ')'));
+          error.status = r.status;
+          throw error;
+        }
         return d;
       });
     });
@@ -376,9 +380,21 @@
   function place(f) { insertBlock(f); selectFig(f); f.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
   function upload(file, max, label) {
     if (file.size > max) return Promise.reject(new Error(label + ' must be ' + Math.round(max / 1048576) + ' MB or smaller.'));
-    var fd = new FormData(); fd.append('file', file);
     toast('Uploading ' + file.name + '...', false, 120000);
-    return req('/api/admin/article-media', { method: 'POST', body: fd });
+    return req('/api/admin/media/upload-url', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ contentType: file.type, size: file.size })
+    }).then(function (signed) {
+      return fetch(signed.uploadUrl, { method: 'PUT', headers: { 'Content-Type': file.type }, body: file }).then(function (r) {
+        if (!r.ok) throw new Error('Storage upload failed (' + r.status + ').');
+        return { url: signed.publicUrl };
+      });
+    }).catch(function (error) {
+      if (error.status !== 503 || error.message !== 'Direct uploads require Supabase Storage.') throw error;
+      var fd = new FormData(); fd.append('file', file);
+      return req('/api/admin/article-media', { method: 'POST', body: fd });
+    });
   }
   function addImageFile(file, alt) {
     if (!/^image\/(jpeg|png|webp)$/.test(file.type)) { toast('Use a JPG, PNG or WebP photo.', true); return; }

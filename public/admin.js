@@ -199,7 +199,9 @@
     try { result = await response.json(); } catch (_) {}
     if (!response.ok) {
       const msg = (result && (result.detail || result.message || result.error)) || `Server returned ${response.status}.`;
-      throw new Error(msg);
+      const error = new Error(msg);
+      error.status = response.status;
+      throw error;
     }
     return result;
   }
@@ -830,37 +832,69 @@
     }
   }
 
-  // Extract Form Data
-  function getAdvertFormData() {
-    const data = new FormData();
-    data.append("tag", advertTag.value.trim() || "What's new");
-    data.append("title", advertTitle.value.trim());
-    data.append("body", advertBody.value.trim());
-    data.append("buttonLabel", advertButtonLabel.value.trim());
-    data.append("buttonUrl", advertButtonUrl.value.trim());
-    data.append("published", String(advertPublished.checked));
-    if (advertImage.files && advertImage.files[0]) {
-      data.append("image", advertImage.files[0]);
+  async function uploadMediaDirect(file) {
+    let signed;
+    try {
+      signed = await api("/api/admin/media/upload-url", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ contentType: file.type, size: file.size })
+      });
+    } catch (error) {
+      if (error.status === 503 && error.message === "Direct uploads require Supabase Storage.") return null;
+      throw error;
     }
-    return data;
+
+    const response = await fetch(signed.uploadUrl, {
+      method: "PUT",
+      headers: { "Content-Type": file.type },
+      body: file
+    });
+    if (!response.ok) throw new Error(`Storage upload failed (${response.status}).`);
+    return signed.publicUrl;
+  }
+
+  async function getItemRequestData(fields, imageFile, currentImageUrl) {
+    fields.imageUrl = currentImageUrl || null;
+    if (imageFile) {
+      const imageUrl = await uploadMediaDirect(imageFile);
+      if (imageUrl) {
+        fields.imageUrl = imageUrl;
+        return { body: JSON.stringify(fields), headers: { "Content-Type": "application/json" } };
+      }
+
+      const formData = new FormData();
+      Object.entries(fields).forEach(([key, value]) => formData.append(key, value == null ? "" : String(value)));
+      formData.append("image", imageFile);
+      return { body: formData };
+    }
+    return { body: JSON.stringify(fields), headers: { "Content-Type": "application/json" } };
+  }
+
+  function getAdvertFormData() {
+    return getItemRequestData({
+      tag: advertTag.value.trim() || "What's new",
+      title: advertTitle.value.trim(),
+      body: advertBody.value.trim(),
+      buttonLabel: advertButtonLabel.value.trim(),
+      buttonUrl: advertButtonUrl.value.trim(),
+      published: advertPublished.checked
+    }, advertImage.files && advertImage.files[0], editingAdvert && editingAdvert.image_url);
   }
 
   function getAccessoryFormData() {
-    const data = new FormData();
-    data.append("name", document.getElementById("accessory-name").value.trim());
-    data.append("category", document.getElementById("accessory-category").value);
-    data.append("description", document.getElementById("accessory-description").value.trim());
-    data.append("price", document.getElementById("accessory-price").value);
-    data.append("currency", document.getElementById("accessory-currency").value.trim() || "USD");
-  data.append("oldPrice", document.getElementById("accessory-old-price").value);
-  data.append("rating", document.getElementById("accessory-rating").value);
-  data.append("reviews", document.getElementById("accessory-reviews").value);
-    data.append("sortOrder", document.getElementById("accessory-sort-order").value || "0");
-    data.append("isActive", String(document.getElementById("accessory-active").checked));
-    if (accessoryImage.files && accessoryImage.files[0]) {
-      data.append("image", accessoryImage.files[0]);
-    }
-    return data;
+    return getItemRequestData({
+      name: document.getElementById("accessory-name").value.trim(),
+      category: document.getElementById("accessory-category").value,
+      description: document.getElementById("accessory-description").value.trim(),
+      price: document.getElementById("accessory-price").value,
+      currency: document.getElementById("accessory-currency").value.trim() || "USD",
+      oldPrice: document.getElementById("accessory-old-price").value,
+      rating: document.getElementById("accessory-rating").value,
+      reviews: document.getElementById("accessory-reviews").value,
+      sortOrder: document.getElementById("accessory-sort-order").value || "0",
+      isActive: document.getElementById("accessory-active").checked
+    }, accessoryImage.files && accessoryImage.files[0], editingAccessory && editingAccessory.image_url);
   }
 
   function resetAdvert() {
@@ -928,9 +962,10 @@
     setButtonState(saveAdvert, true, isEdit ? "Updating advert…" : "Publishing advert…", isEdit ? "Save changes" : "Publish update");
     try {
       const url = isEdit ? `/api/admin/adverts/${encodeURIComponent(editingAdvert.id)}` : "/api/admin/adverts";
+      const requestData = await getAdvertFormData();
       await api(url, {
         method: isEdit ? "PUT" : "POST",
-        body: getAdvertFormData()
+        ...requestData
       });
       resetAdvert();
       await loadData();
@@ -952,9 +987,10 @@
         throw new Error("Choose a photo for this item.");
       }
       const url = isEdit ? `/api/admin/accessories/${encodeURIComponent(editingAccessory.id)}` : "/api/admin/accessories";
+      const requestData = await getAccessoryFormData();
       await api(url, {
         method: isEdit ? "PUT" : "POST",
-        body: getAccessoryFormData()
+        ...requestData
       });
       resetAccessory();
       await loadData();

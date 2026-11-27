@@ -1087,7 +1087,7 @@ requestAnimationFrame(loop);
 
     async function loadAccessoriesFromDatabase() {
       if (!accessoryGrid) return;
-      const response = await fetch("/api/accessories", { headers: { Accept: "application/json" } });
+      const response = await ltFetchContent("/api/accessories", "assets/data/accessories.json", { headers: { Accept: "application/json" } });
       if (!response.ok) throw new Error("Website database returned " + response.status);
       const items = await response.json();
       if (!Array.isArray(items) || items.length === 0) {
@@ -1147,7 +1147,7 @@ requestAnimationFrame(loop);
 
     async function loadAdvertsFromDatabase() {
       if (!advertGrid || !advertSection) return;
-      const response = await fetch("/api/adverts", { headers: { Accept: "application/json" } });
+      const response = await ltFetchContent("/api/adverts", "assets/data/adverts.json", { headers: { Accept: "application/json" } });
       if (!response.ok) throw new Error("Website database returned " + response.status);
       const items = await response.json();
       if (!Array.isArray(items) || items.length === 0) {

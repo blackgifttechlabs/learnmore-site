@@ -1,6 +1,7 @@
 data/
 node_modules/
 .env
+.vercel/
 
 *.bak
 *.bak-*

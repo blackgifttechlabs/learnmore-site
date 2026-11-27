@@ -788,7 +788,7 @@ next.onclick=function(){show(cur+1);auto();};
 hero.addEventListener('mouseenter',function(){clearInterval(timer);});
 hero.addEventListener('mouseleave',auto);
 drawFloats();
-fetch('/api/adverts',{cache:'no-store'}).then(function(r){return r.ok?r.json():[];}).then(function(d){items=Array.isArray(d)?d:[];if(items.length){build();}else{bodyEl.textContent='No updates yet. Check back soon.';}}).catch(function(){bodyEl.textContent='Updates could not be loaded. Please try again shortly.';});
+ltFetchContent('/api/adverts','assets/data/adverts.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():[];}).then(function(d){items=Array.isArray(d)?d:[];if(items.length){build();}else{bodyEl.textContent='No updates yet. Check back soon.';}}).catch(function(){bodyEl.textContent='Updates could not be loaded. Please try again shortly.';});
 })();
 </script>
 <script id="adv-car-js">
@@ -845,7 +845,7 @@ all.forEach(function(x){var g=x.tag||"What's new";if(tags.indexOf(g)<0)tags.push
 if(tags.length<3){return;}
 tags.forEach(function(g){var b=document.createElement('button');b.type='button';b.className='adv-filter'+(g===tag?' on':'');b.textContent=g;b.onclick=function(){tag=g;Array.prototype.forEach.call(filt.children,function(x){x.classList.toggle('on',x===b);});render();};filt.appendChild(b);});
 }
-fetch('/api/adverts',{cache:'no-store'}).then(function(r){return r.ok?r.json():[];}).then(function(d){all=Array.isArray(d)?d:[];buildFilters();render();}).catch(function(){stage.innerHTML='<p class="adv-car-empty">Updates could not be loaded. Please try again shortly.</p>';});
+ltFetchContent('/api/adverts','assets/data/adverts.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():[];}).then(function(d){all=Array.isArray(d)?d:[];buildFilters();render();}).catch(function(){stage.innerHTML='<p class="adv-car-empty">Updates could not be loaded. Please try again shortly.</p>';});
 })();
 </script>
 </body>

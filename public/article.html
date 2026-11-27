@@ -809,7 +809,7 @@ next.onclick=function(){show(cur+1);auto();};
 hero.addEventListener('mouseenter',function(){clearInterval(timer);});
 hero.addEventListener('mouseleave',auto);
 drawFloats();
-fetch('/api/adverts',{cache:'no-store'}).then(function(r){return r.ok?r.json():[];}).then(function(d){items=Array.isArray(d)?d:[];if(items.length){build();}else{bodyEl.textContent='No updates yet. Check back soon.';}}).catch(function(){bodyEl.textContent='Updates could not be loaded. Please try again shortly.';});
+ltFetchContent('/api/adverts','assets/data/adverts.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():[];}).then(function(d){items=Array.isArray(d)?d:[];if(items.length){build();}else{bodyEl.textContent='No updates yet. Check back soon.';}}).catch(function(){bodyEl.textContent='Updates could not be loaded. Please try again shortly.';});
 })();
 </script>
 <script id="adv-car-js">
@@ -860,7 +860,7 @@ prev.onclick=function(){go(cur-1);auto();};
 next.onclick=function(){go(cur+1);auto();};
 sec.addEventListener('mouseenter',function(){clearInterval(timer);});
 sec.addEventListener('mouseleave',auto);
-fetch('/api/adverts',{cache:'no-store'}).then(function(r){return r.ok?r.json():[];}).then(function(d){all=Array.isArray(d)?d:[];buildFilters();render();}).catch(function(){stage.style.height='auto';stage.innerHTML='<p class="adv-car-empty">Updates could not be loaded. Please try again shortly.</p>';});
+ltFetchContent('/api/adverts','assets/data/adverts.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():[];}).then(function(d){all=Array.isArray(d)?d:[];buildFilters();render();}).catch(function(){stage.style.height='auto';stage.innerHTML='<p class="adv-car-empty">Updates could not be loaded. Please try again shortly.</p>';});
 })();
 </script>
 <script id="art-page-js">
@@ -871,7 +871,9 @@ fetch('/api/adverts',{cache:'no-store'}).then(function(r){return r.ok?r.json():[
   function safe(u) { u = (u || '').trim(); return /^(https?:\/\/|\/uploads\/)/i.test(u) ? u : ''; }
   var id = new URLSearchParams(location.search).get('id');
   if (id) {
-    fetch('/api/articles/' + encodeURIComponent(id), { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('missing'); return r.json(); }).then(function (a) {
+    ltFetchContent('/api/articles','assets/data/articles.json',{cache:'no-store'}).then(function (r) { if (!r.ok) throw new Error('missing'); return r.json(); }).then(function (rows) {
+      var a = Array.isArray(rows) ? rows.find(function (row) { return row.id === id; }) : null;
+      if (!a) throw new Error('missing');
       document.title = a.title + ' | LEARNOTECH SOLUTIONS';
       var cover = safe(a.cover_url);
       root.innerHTML = '<a class="art-back" href="article.html">&larr; All articles</a><span class="art-tag">' + esc(a.tag) + '</span><h1 class="art-title">' + esc(a.title) + '</h1><p class="art-meta">' + esc(fmt(a.created_at)) + '</p>' + (cover ? '<img class="art-cover" src="' + esc(cover) + '" alt="">' : '') + '<div class="ae-content" id="art-body"></div>';
@@ -879,7 +881,7 @@ fetch('/api/adverts',{cache:'no-store'}).then(function(r){return r.ok?r.json():[
     }).catch(function () { root.innerHTML = '<p class="art-note">This article could not be found. <a href="article.html" style="color:#1d4ed8;text-decoration:underline">See all articles</a>.</p>'; });
   } else {
     root.className = 'art-wrap wide';
-    fetch('/api/articles', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : []; }).then(function (rows) {
+    ltFetchContent('/api/articles','assets/data/articles.json',{cache:'no-store'}).then(function (r) { return r.ok ? r.json() : []; }).then(function (rows) {
       var head = '<h1 class="art-title">Articles</h1><p class="art-lede">News, guides and updates from LEARNOTECH SOLUTIONS.</p>';
       if (!Array.isArray(rows) || !rows.length) { root.innerHTML = head + '<p class="art-note">No articles yet. Please check back soon.</p>'; return; }
       root.innerHTML = head + '<div class="art-grid">' + rows.map(function (a) {

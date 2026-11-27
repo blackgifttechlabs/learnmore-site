@@ -1121,7 +1121,7 @@ requestAnimationFrame(loop);
 
     async function loadAccessoriesFromDatabase() {
       if (!accessoryGrid || !accessorySection) return;
-      const response = await fetch("/api/accessories", { headers: { Accept: "application/json" } });
+      const response = await ltFetchContent("/api/accessories", "assets/data/accessories.json", { headers: { Accept: "application/json" } });
       if (!response.ok) throw new Error("Website database returned " + response.status);
       const items = await response.json();
       if (!Array.isArray(items) || items.length === 0) {
@@ -1361,7 +1361,7 @@ function dress(){[].forEach.call(g.children,function(c){if(c.getAttribute('data-
 var pr=Number(d.price),old=Number(d.old_price),pe=c.querySelector('.accessory-price');
 if(pe&&isFinite(old)&&old>pr&&pr>0){var o=document.createElement('span');o.className='sp-old';o.textContent=(d.currency||'')+' '+old.toFixed(2);var i=document.createElement('span');i.className='sp-i';i.textContent='i';pe.appendChild(o);pe.appendChild(i);var b=document.createElement('div');b.className='sp-badge';b.textContent=Math.round((1-pr/old)*100)+'% OFF';c.appendChild(b)}
 if(d.rating){var s=document.createElement('div');s.className='sp-stars';var st=document.createElement('b');st.textContent='\u2605';s.appendChild(st);s.appendChild(document.createTextNode(Number(d.rating).toFixed(1)+(d.reviews?' ('+d.reviews+')':'')));c.appendChild(s)}})}
-fetch('/api/accessories').then(function(r){return r.json()}).then(function(a){(a||[]).forEach(function(x){map[x.image_url]=x});dress()}).catch(function(){});
+ltFetchContent('/api/accessories','assets/data/accessories.json').then(function(r){return r.json()}).then(function(a){(a||[]).forEach(function(x){map[x.image_url]=x});dress()}).catch(function(){});
 new MutationObserver(dress).observe(g,{childList:true})})();
 </script><script id="shop-picks-fix-js">
 (function(){var g=document.getElementById('accessory-grid');if(!g)return;
@@ -1412,7 +1412,7 @@ grid.addEventListener('click',function(e){var cd=e.target.closest('.cat-grid > *
 box.appendChild(w)});
 g.closest('.shop-row').after(box)}
 function later(){clearTimeout(timer);timer=setTimeout(build,500)}
-fetch('/api/accessories').then(function(r){return r.json()}).then(function(a){data=a||[];later()}).catch(function(){});
+ltFetchContent('/api/accessories','assets/data/accessories.json').then(function(r){return r.json()}).then(function(a){data=a||[];later()}).catch(function(){});
 new MutationObserver(function(m){if(m.some(function(x){return x.target===g}))later()}).observe(g,{childList:true});
 var inp=document.getElementById('shop-search-input');if(inp)inp.addEventListener('input',function(){var b=document.getElementById('cat-rows');if(b)b.style.display=inp.value.trim()?'none':''});
 })();
