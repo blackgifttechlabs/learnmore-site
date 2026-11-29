@@ -2000,6 +2000,20 @@ body {
 }
 </style>
 <!-- LT-FOOTER-FIX-END -->
+<!-- LT-MOBILE-FIX-START -->
+<style>
+@media (max-width: 900px) {
+  html, body { height: var(--app-h, 100dvh) !important; max-height: var(--app-h, 100dvh) !important; }
+  .app-layout { height: var(--app-h, 100dvh) !important; max-height: var(--app-h, 100dvh) !important; }
+  .app-main { height: var(--app-h, 100dvh) !important; max-height: var(--app-h, 100dvh) !important; display: flex !important; flex-direction: column !important; }
+  .app-header { flex: 0 0 auto !important; }
+  .app-content { flex: 1 1 auto !important; height: auto !important; max-height: none !important; min-height: 0 !important; overflow-y: auto !important; -webkit-overflow-scrolling: touch; padding-bottom: calc(24px + env(safe-area-inset-bottom)) !important; }
+  .app-sidebar { height: var(--app-h, 100dvh) !important; max-height: var(--app-h, 100dvh) !important; padding-bottom: env(safe-area-inset-bottom); }
+  .sidebar-nav { padding-bottom: 24px; }
+}
+</style>
+<script>(function(){function s(){document.documentElement.style.setProperty('--app-h',window.innerHeight+'px');}s();window.addEventListener('resize',s);window.addEventListener('orientationchange',s);})();</script>
+<!-- LT-MOBILE-FIX-END -->
 <script src="analytics.js"></script>
 </body>
 </html>

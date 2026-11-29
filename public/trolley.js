@@ -65,7 +65,7 @@ function chips(){var c=document.getElementById('tr-chips');if(!c)return;var seen
 function draw(){var c=0,tot={},unp=0,h='',m='Hello LEARNOTECH, I would like to order:\n';
 cart.forEach(function(it,i){c+=it.q;if(it.price===null)unp++;else tot[it.cur]=(tot[it.cur]||0)+it.price*it.q;
 h+='<div class="tr-li"><div class="tr-th">'+(it.img?'<img src="'+esc(it.img)+'" alt="">':'')+'</div><div class="tr-in2"><div class="tr-ln">'+esc(it.name)+'</div><div class="tr-lp">'+(it.price===null?'Ask for price':esc(money(it.price,it.cur)))+'</div><div class="tr-qt"><button type="button" data-a="dec" data-i="'+i+'" aria-label="Less">-</button><span>'+it.q+'</span><button type="button" data-a="inc" data-i="'+i+'" aria-label="More">+</button><button type="button" class="tr-rm" data-a="rm" data-i="'+i+'">Remove</button></div></div></div>';
-m+='- '+it.q+' x '+it.name+(it.price===null?'':' ('+money(it.price,it.cur)+' each)')+'\n';});
+m+=(i+1)+'. '+it.q+' x '+it.name+(it.price===null?' (price on request)':' - '+money(it.price,it.cur)+' each = '+money(it.price*it.q,it.cur))+'\n';});
 var tk=Object.keys(tot),tt=tk.length?tk.map(function(k){return money(tot[k],k);}).join(' + '):(cart.length?'Price on request':'0.00');
 if(tk.length)m+='Total: '+tt+'\n';if(unp)m+='(Some items need a price quote)\n';m+='Please confirm availability.';
 var ls=document.getElementById('tr-ls'),cn=document.getElementById('tr-cnt'),tl=document.getElementById('tr-tot'),wa=document.getElementById('tr-wa');
@@ -74,7 +74,7 @@ if(cn){cn.textContent=c;cn.style.display=c?'flex':'none';}
 if(tl)tl.textContent=tt;
 if(wa){wa.href='https://wa.me/'+WA+'?text='+encodeURIComponent(m);wa.className='tr-send'+(cart.length?'':' off');}}
 function add(id){var x=prods[id];if(!x)return;for(var i=0;i<cart.length;i++){if(String(cart[i].id)===id){cart[i].q++;save();draw();return;}}cart.push({id:id,name:String(x.name||'Item'),price:pr(x),cur:String(x.currency||''),img:img(x.image_url),q:1});save();draw();}
-function open(o){var d=document.getElementById('tr-dr'),v=document.getElementById('tr-ov');if(d)d.classList.toggle('on',o);if(v)v.classList.toggle('on',o);}
+window.ltTrolleyAddItem=function(o){if(!o||o.id==null)return;prods[String(o.id)]=o;add(String(o.id));};function open(o){var d=document.getElementById('tr-dr'),v=document.getElementById('tr-ov');if(d)d.classList.toggle('on',o);if(v)v.classList.toggle('on',o);}
 function init(){
 var st=document.createElement('style');st.id='tr-style';st.textContent=css;document.head.appendChild(st);
 var w=document.createElement('div');

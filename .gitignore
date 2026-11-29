@@ -8,3 +8,11 @@ node_modules/
 supabase/.temp/
 
 backup-*/
+
+# local backups
+*.bak
+*.svcbak
+*.svc2bak
+*.svc3bak
+*.repbak
+*.mobilebak

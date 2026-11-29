@@ -213,15 +213,8 @@
     .search-wrap svg { position: absolute; left: 16px; top: 50%; width: 19px; height: 19px; color: #829088; transform: translateY(-50%); }
     .search { width: 100%; height: 52px; padding: 0 16px 0 46px; border: 1px solid var(--line); border-radius: 15px; outline: none; background: white; color: var(--ink); box-shadow: 0 4px 14px rgba(20,37,31,.025); }
     .search:focus, input:focus, select:focus, textarea:focus { border-color: #93c5fd; box-shadow: 0 0 0 4px rgba(37,99,235,.12); }
-    .filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 20px; }
-    .filter { min-height: 38px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; background: white; color: #59675f; font-size: .84rem; font-weight: 700; cursor: pointer; }
-    .filter:hover, .filter.active { border-color: var(--green); background: var(--green); color: white; }
     .service-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
     .service-card { min-height: 204px; padding: 22px; border: 1px solid var(--line); border-radius: 20px; background: white; transition: transform .2s ease, box-shadow .2s ease; }
-    #service-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
-    #service-grid .service-card { min-height: 0; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; text-align: left; }
-    #service-grid .service-card:hover { transform: none; box-shadow: none; }
-    #service-grid .service-photo { height: 220px; margin-bottom: 14px; }
     .service-card:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
     .service-icon { width: 47px; height: 47px; display: grid; place-items: center; margin-bottom: 17px; border-radius: 15px; background: #eaf2ff; font-size: 1.35rem; }
     .service-icon.service-art { width: 60px; height: 60px; padding: 7px; color: #344a63; }
@@ -341,7 +334,6 @@
       .section-head { display: block; }
       .search-wrap { width: 100%; margin-top: 19px; }
       .service-grid { grid-template-columns: 1fr; gap: 10px; }
-      #service-grid { grid-template-columns: 1fr; gap: 18px; }
       .device-repair { padding: 20px 15px; border-radius: 20px; }
       .model-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
       .model-card { min-height: 160px; padding: 9px; }
@@ -892,8 +884,7 @@ html.sx-done .sx-navwrap { pointer-events: none; }
 .hero2-actions .search-wrap.ai-hud-component:before, .hero2-actions .search-wrap.ai-hud-component:after { display: none !important; }
 @media (max-width: 700px) { .hero2-actions { flex-direction: column; align-items: flex-start; } .hero2-actions .search-wrap.ai-hud-component { width: 100% !important; flex-basis: auto !important; } }
 /* svc-hidden: services only show when opened from What We Do */
-#services { display: none !important; }
-#services:target { display: block !important; }
+
 </style>
 <script>
     if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
@@ -902,7 +893,7 @@ html.sx-done .sx-navwrap { pointer-events: none; }
     });
   </script>
 <style>/* svc-blend */.svc-card .svc-img img{mix-blend-mode:multiply;filter:brightness(1.12) contrast(1.06)}.svc-card .svc-img img[src*="svc-7-keyboard"]{filter:brightness(1.22) contrast(1.1)}</style>
-<style>/* ba-with-services */.before-after-section{display:none}#services:target + .before-after-section{display:block}</style>
+<style>/* ba-with-services */.before-after-section{display:none}</style>
 <style>/* hdr-show */#site-header .nav .nav-dropdown{display:flex!important;position:relative!important;left:auto!important;width:auto!important;height:auto!important;opacity:1!important;pointer-events:auto!important;overflow:visible!important}#site-header .nav .nav-dropdown .dropdown-menu{overflow:visible}</style><style>/* mobile-first-v1 */
 @media (max-width:700px){
   html,body{overflow-x:hidden}
@@ -931,9 +922,6 @@ html.sx-done .sx-navwrap { pointer-events: none; }
   .svc-card h3{font-size:.9rem}
   .svc-card p{font-size:.76rem}
   /* filters become a swipe row, bigger tap targets */
-  .filters{flex-wrap:nowrap;overflow-x:auto;margin-right:-14px;padding-bottom:6px;scrollbar-width:none}
-  .filters::-webkit-scrollbar{display:none}
-  .filter{flex:0 0 auto;min-height:44px;padding:0 16px}
   .service-link{min-height:44px}
   .hero2.hs{margin-top:0 !important}
   .hero2 .hero2-btn{min-height:48px}
@@ -1132,12 +1120,12 @@ html.sx-done .sx-navwrap { pointer-events: none; }
   </nav></div>
   <div class="sx-logo"><img src="/assets/logo.webp" alt="Learnotech Solutions - phone, laptop and device repairs"></div>
   <div class="sx-pill"><div class="sx-items">
-    <a href="#services"><svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="12" y="3" width="24" height="42" rx="5"/><path d="M21 7h6"/><path d="M19 20l10 10M29 20l-10 10"/></svg>Phone repairs</a>
-    <a href="repairs.html"><svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="8" width="30" height="24" rx="2.5"/><path d="M5 35h38l-1.4 3.2a2 2 0 0 1-1.8 1.2H8.2a2 2 0 0 1-1.8-1.2z"/></svg>Laptop repairs</a>
-    <a href="#services"><svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="14" y="13" width="20" height="22" rx="6"/><path d="M18 13l1.5-8h9l1.5 8"/><path d="M18 35l1.5 8h9l1.5-8"/><path d="M24 18.5V24l3.5 2.2"/></svg>Batteries</a>
+    <span ><svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="12" y="3" width="24" height="42" rx="5"/><path d="M21 7h6"/><path d="M19 20l10 10M29 20l-10 10"/></svg>Phone repairs</span>
+    <span ><svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="8" width="30" height="24" rx="2.5"/><path d="M5 35h38l-1.4 3.2a2 2 0 0 1-1.8 1.2H8.2a2 2 0 0 1-1.8-1.2z"/></svg>Laptop repairs</span>
+    <span ><svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="14" y="13" width="20" height="22" rx="6"/><path d="M18 13l1.5-8h9l1.5 8"/><path d="M18 35l1.5 8h9l1.5-8"/><path d="M24 18.5V24l3.5 2.2"/></svg>Batteries</span>
     <a href="accessories.html"><svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17h30l-2 26H11z"/><path d="M17 17v-4a7 7 0 0 1 14 0v4"/></svg>Phones for sale</a>
     <a href="accessories.html"><svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 4v9M30 4v9"/><path d="M13 14h22v8a11 11 0 0 1-22 0z"/><path d="M24 33v11"/></svg>Chargers &amp; more</a>
-    <a href="#services"><svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="8" width="36" height="26" rx="3"/><path d="M18 42h12M24 34v8"/><path d="M20 16l-5 6 5 6M28 16l5 6-5 6"/></svg>Software support</a>
+    <span ><svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="8" width="36" height="26" rx="3"/><path d="M18 42h12M24 34v8"/><path d="M20 16l-5 6 5 6M28 16l5 6-5 6"/></svg>Software support</span>
   </div></div>
 </section>
 <script>
@@ -1149,7 +1137,7 @@ window.addEventListener('scroll',function(){if(!t){t=true;requestAnimationFrame(
     <p class="fp-kicker">Cracked screen? Tired battery?</p>
     <h2 id="fresh-title">Make your phone look brand new</h2>
     <p class="fp-sub">Screen replacements, battery swaps and full clean-ups for phones, tablets and laptops, done fast in Chiredzi.</p>
-    <a class="fp-btn" href="#services">Book a repair</a>
+    
   </div>
 </section>
 <section class="tools-first" style="padding:60px 20px;text-align:center;background:#fff"><h2 style="font-size:2.4rem;font-weight:800;color:#102b52;margin:0 0 10px">Our Machines And Tools</h2><p style="max-width:700px;margin:0 auto;color:#444">The right equipment for every repair, so your device is fixed properly.</p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;max-width:1200px;margin:30px auto 0"><img src="images/tools/tool-1.webp" alt="Repair machine" loading="lazy" style="width:100%;height:260px;object-fit:cover;border-radius:16px;box-shadow:0 6px 18px rgba(0,0,0,.12)"><img src="images/tools/tool-2.webp" alt="Repair tools" loading="lazy" style="width:100%;height:260px;object-fit:cover;border-radius:16px;box-shadow:0 6px 18px rgba(0,0,0,.12)"><img src="images/tools/tool-3.webp" alt="Repair equipment" loading="lazy" style="width:100%;height:260px;object-fit:cover;border-radius:16px;box-shadow:0 6px 18px rgba(0,0,0,.12)"><img src="images/tools/tool-4.webp" alt="Workshop tools" loading="lazy" style="width:100%;height:260px;object-fit:cover;border-radius:16px;box-shadow:0 6px 18px rgba(0,0,0,.12)"></div></section>
@@ -1159,16 +1147,16 @@ window.addEventListener('scroll',function(){if(!t){t=true;requestAnimationFrame(
     <p>Genuine parts, quick turnaround and honest prices for phones, laptops, tablets and smartwatches.</p>
   </div>
   <div class="svc-grid">
-    <a class="svc-card" href="#services"><div class="svc-img"><img src="/assets/svc-1-phone-battery.webp" alt="Phone battery" loading="lazy" onerror="this.style.visibility='hidden'"></div><div class="svc-txt"><h3>Phone Batteries</h3><p>Fresh cells that last all day again.</p></div></a>
-    <a class="svc-card" href="#services"><div class="svc-img"><img src="/assets/svc-2-phone-screen.webp" alt="Phone replacement screen" loading="lazy" onerror="this.style.visibility='hidden'"></div><div class="svc-txt"><h3>Phone Screen Replacement</h3><p>Cracked or dead screen? Good as new.</p></div></a>
-    <a class="svc-card" href="#services"><div class="svc-img"><img src="/assets/svc-3-cable.webp" alt="Charging cable" loading="lazy" onerror="this.style.visibility='hidden'"></div><div class="svc-txt"><h3>Charging Ports &amp; Cables</h3><p>Port repairs and strong replacement cables.</p></div></a>
+    <span class="svc-card" ><div class="svc-img"><img src="/assets/svc-1-phone-battery.webp" alt="Phone battery" loading="lazy" onerror="this.style.visibility='hidden'"></div><div class="svc-txt"><h3>Phone Batteries</h3><p>Fresh cells that last all day again.</p></div></span>
+    <span class="svc-card" ><div class="svc-img"><img src="/assets/svc-2-phone-screen.webp" alt="Phone replacement screen" loading="lazy" onerror="this.style.visibility='hidden'"></div><div class="svc-txt"><h3>Phone Screen Replacement</h3><p>Cracked or dead screen? Good as new.</p></div></span>
+    <span class="svc-card" ><div class="svc-img"><img src="/assets/svc-3-cable.webp" alt="Charging cable" loading="lazy" onerror="this.style.visibility='hidden'"></div><div class="svc-txt"><h3>Charging Ports &amp; Cables</h3><p>Port repairs and strong replacement cables.</p></div></span>
     <a class="svc-card" href="accessories.html"><div class="svc-img"><img src="/assets/svc-4-charger.webp" alt="Phone charger" loading="lazy" onerror="this.style.visibility='hidden'"></div><div class="svc-txt"><h3>Chargers &amp; Adapters</h3><p>Safe, fast chargers for every device.</p></div></a>
-    <a class="svc-card" href="repairs.html"><div class="svc-img"><img src="/assets/svc-5-laptop-lcd.webp" alt="Laptop LCD screen" loading="lazy" onerror="this.style.visibility='hidden'"></div><div class="svc-txt"><h3>Laptop LCD Screens</h3><p>Sharp, bright replacement panels.</p></div></a>
-    <a class="svc-card" href="repairs.html"><div class="svc-img"><img src="/assets/svc-6-laptop-battery.webp" alt="Laptop battery" loading="lazy" onerror="this.style.visibility='hidden'"></div><div class="svc-txt"><h3>Laptop Batteries</h3><p>Get hours of power back.</p></div></a>
-    <a class="svc-card" href="repairs.html"><div class="svc-img"><img src="/assets/svc-7-keyboard.webp" alt="Laptop keyboard" loading="lazy" onerror="this.style.visibility='hidden'"></div><div class="svc-txt"><h3>Laptop Keyboards</h3><p>Sticky or dead keys fixed fast.</p></div></a>
-    <a class="svc-card" href="#services"><div class="svc-img"><img src="/assets/svc-8-ssd.webp" alt="SSD drive" loading="lazy" onerror="this.style.visibility='hidden'"></div><div class="svc-txt"><h3>SSD &amp; Software Upgrades</h3><p>Faster storage, clean installs and support.</p></div></a>
-    <a class="svc-card" href="#services"><div class="svc-img"><img src="/assets/svc-9-tablet.webp" alt="Tablet screen" loading="lazy" onerror="this.style.visibility='hidden'"></div><div class="svc-txt"><h3>Tablet Screens</h3><p>Touch and display repairs for tablets.</p></div></a>
-    <a class="svc-card" href="#services"><div class="svc-img"><img src="/assets/svc-10-smartwatch.webp" alt="Smartwatch" loading="lazy" onerror="this.style.visibility='hidden'"></div><div class="svc-txt"><h3>Smartwatch Repairs</h3><p>Screens, batteries and straps sorted.</p></div></a>
+    <span class="svc-card" ><div class="svc-img"><img src="/assets/svc-5-laptop-lcd.webp" alt="Laptop LCD screen" loading="lazy" onerror="this.style.visibility='hidden'"></div><div class="svc-txt"><h3>Laptop LCD Screens</h3><p>Sharp, bright replacement panels.</p></div></span>
+    <span class="svc-card" ><div class="svc-img"><img src="/assets/svc-6-laptop-battery.webp" alt="Laptop battery" loading="lazy" onerror="this.style.visibility='hidden'"></div><div class="svc-txt"><h3>Laptop Batteries</h3><p>Get hours of power back.</p></div></span>
+    <span class="svc-card" ><div class="svc-img"><img src="/assets/svc-7-keyboard.webp" alt="Laptop keyboard" loading="lazy" onerror="this.style.visibility='hidden'"></div><div class="svc-txt"><h3>Laptop Keyboards</h3><p>Sticky or dead keys fixed fast.</p></div></span>
+    <span class="svc-card" ><div class="svc-img"><img src="/assets/svc-8-ssd.webp" alt="SSD drive" loading="lazy" onerror="this.style.visibility='hidden'"></div><div class="svc-txt"><h3>SSD &amp; Software Upgrades</h3><p>Faster storage, clean installs and support.</p></div></span>
+    <span class="svc-card" ><div class="svc-img"><img src="/assets/svc-9-tablet.webp" alt="Tablet screen" loading="lazy" onerror="this.style.visibility='hidden'"></div><div class="svc-txt"><h3>Tablet Screens</h3><p>Touch and display repairs for tablets.</p></div></span>
+    <span class="svc-card" ><div class="svc-img"><img src="/assets/svc-10-smartwatch.webp" alt="Smartwatch" loading="lazy" onerror="this.style.visibility='hidden'"></div><div class="svc-txt"><h3>Smartwatch Repairs</h3><p>Screens, batteries and straps sorted.</p></div></span>
   </div>
 </section>
 <section class="hero2 hs" id="home" aria-label="Featured services">
@@ -1197,7 +1185,7 @@ window.addEventListener('scroll',function(){if(!t){t=true;requestAnimationFrame(
           <div class="hero2-panel"><div class="hero2-copy">
             <h2 class="hs-title">Laptop repairs you can trust.</h2>
             <p>Screens, keyboards, power faults and full diagnostics.</p>
-            <a class="hero2-btn" href="repairs.html">Laptop repairs</a>
+            
           </div></div>
         </article>
       </div>
@@ -1206,75 +1194,43 @@ window.addEventListener('scroll',function(){if(!t){t=true;requestAnimationFrame(
       <div class="hs-dots" id="hs-dots"><button type="button" aria-label="Slide 1"></button><button type="button" aria-label="Slide 2"></button><button type="button" aria-label="Slide 3"></button></div>
     </section>
         <nav class="offer-rail" aria-label="What we offer"><div class="or-track"><div class="or-set">
-      <a href="#services"><span class="or-ico"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect class="bd" x="12" y="3" width="24" height="42" rx="5"/><path d="M21 7h6"/><circle class="ac" cx="24" cy="25" r="6.2" stroke-width="2.6" stroke-dasharray="2.435 2.435"/><circle class="ac" cx="24" cy="25" r="4.6"/><circle class="ac" cx="24" cy="25" r="1.6"/></svg></span><span class="or-label">Phone repairs</span></a>
-      <a href="repairs.html"><span class="or-ico"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect class="bd" x="9" y="8" width="30" height="24" rx="2.5"/><path class="bd" d="M5 35h38l-1.4 3.2a2 2 0 0 1-1.8 1.2H8.2a2 2 0 0 1-1.8-1.2z"/><path class="ac" d="M14 21h5l2.5-5.5 4 10 3-4.5h5.5"/></svg></span><span class="or-label">Laptop repairs</span></a>
-      <a href="#services"><span class="or-ico"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect class="bd" x="8" y="4" width="32" height="40" rx="5"/><path d="M21 40h6"/><path class="ac" d="M18 22a6 6 0 0 1 10.2-4.3"/><path class="ac" d="M28.5 13v5h-5"/><path class="ac" d="M30 22a6 6 0 0 1-10.2 4.3"/><path class="ac" d="M19.5 31v-5h5"/></svg></span><span class="or-label">Tablet repairs</span></a>
-      <a href="#services"><span class="or-ico"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect class="bd" x="14" y="13" width="20" height="22" rx="6"/><path d="M18 13l1.5-8h9l1.5 8"/><path d="M18 35l1.5 8h9l1.5-8"/><path d="M34 22h2v4h-2"/><path class="ac" d="M24 18.5V24l3.5 2.2"/></svg></span><span class="or-label">Smartwatch repairs</span></a>
+      <span ><span class="or-ico"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect class="bd" x="12" y="3" width="24" height="42" rx="5"/><path d="M21 7h6"/><circle class="ac" cx="24" cy="25" r="6.2" stroke-width="2.6" stroke-dasharray="2.435 2.435"/><circle class="ac" cx="24" cy="25" r="4.6"/><circle class="ac" cx="24" cy="25" r="1.6"/></svg></span><span class="or-label">Phone repairs</span></span>
+      <span ><span class="or-ico"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect class="bd" x="9" y="8" width="30" height="24" rx="2.5"/><path class="bd" d="M5 35h38l-1.4 3.2a2 2 0 0 1-1.8 1.2H8.2a2 2 0 0 1-1.8-1.2z"/><path class="ac" d="M14 21h5l2.5-5.5 4 10 3-4.5h5.5"/></svg></span><span class="or-label">Laptop repairs</span></span>
+      <span ><span class="or-ico"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect class="bd" x="8" y="4" width="32" height="40" rx="5"/><path d="M21 40h6"/><path class="ac" d="M18 22a6 6 0 0 1 10.2-4.3"/><path class="ac" d="M28.5 13v5h-5"/><path class="ac" d="M30 22a6 6 0 0 1-10.2 4.3"/><path class="ac" d="M19.5 31v-5h5"/></svg></span><span class="or-label">Tablet repairs</span></span>
+      <span ><span class="or-ico"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect class="bd" x="14" y="13" width="20" height="22" rx="6"/><path d="M18 13l1.5-8h9l1.5 8"/><path d="M18 35l1.5 8h9l1.5-8"/><path d="M34 22h2v4h-2"/><path class="ac" d="M24 18.5V24l3.5 2.2"/></svg></span><span class="or-label">Smartwatch repairs</span></span>
       <a href="accessories.html"><span class="or-ico"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="bd" d="M9 17h30l-2 26H11z"/><path d="M17 17v-4a7 7 0 0 1 14 0v4"/><rect class="ac" x="20.5" y="23" width="7" height="13" rx="1.8"/></svg></span><span class="or-label">Phones for sale</span></a>
       <a href="accessories.html"><span class="or-ico"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 4v9M30 4v9"/><path class="bd" d="M13 14h22v8a11 11 0 0 1-22 0z"/><path class="ac" d="M25.5 17.5L21 23.5h5.5L22 29.5"/><path d="M24 33v11"/></svg></span><span class="or-label">Chargers &amp; cables</span></a>
-      <a href="#services"><span class="or-ico"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect class="bd" x="6" y="8" width="36" height="26" rx="3"/><path d="M18 42h12M24 34v8"/><path class="ac" d="M20 16l-5 6 5 6M28 16l5 6-5 6"/></svg></span><span class="or-label">Software support</span></a>
+      <span ><span class="or-ico"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect class="bd" x="6" y="8" width="36" height="26" rx="3"/><path d="M18 42h12M24 34v8"/><path class="ac" d="M20 16l-5 6 5 6M28 16l5 6-5 6"/></svg></span><span class="or-label">Software support</span></span>
       <a href="https://wa.me/263783060943?text=Hello%2C%20I%20would%20like%20to%20ask%20about%20a%20screen%20repair." target="_blank" rel="noopener noreferrer"><span class="or-ico"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect class="bd" x="11" y="3" width="24" height="42" rx="5"/><path d="M20 7h6"/><path class="ac" d="M23 12l-3 7 4.5 3-3.5 9"/><circle class="ac" cx="35" cy="35" r="8.5" fill="#fff"/><path class="ac" d="M31 35l3 3 5-6"/></svg></span><span class="or-label">Screen repair</span></a>
     
-      <a tabindex="-1" href="#services"><span class="or-ico"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect class="bd" x="12" y="3" width="24" height="42" rx="5"/><path d="M21 7h6"/><circle class="ac" cx="24" cy="25" r="6.2" stroke-width="2.6" stroke-dasharray="2.435 2.435"/><circle class="ac" cx="24" cy="25" r="4.6"/><circle class="ac" cx="24" cy="25" r="1.6"/></svg></span><span class="or-label">Phone repairs</span></a>
-      <a tabindex="-1" href="repairs.html"><span class="or-ico"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect class="bd" x="9" y="8" width="30" height="24" rx="2.5"/><path class="bd" d="M5 35h38l-1.4 3.2a2 2 0 0 1-1.8 1.2H8.2a2 2 0 0 1-1.8-1.2z"/><path class="ac" d="M14 21h5l2.5-5.5 4 10 3-4.5h5.5"/></svg></span><span class="or-label">Laptop repairs</span></a>
-      <a tabindex="-1" href="#services"><span class="or-ico"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect class="bd" x="8" y="4" width="32" height="40" rx="5"/><path d="M21 40h6"/><path class="ac" d="M18 22a6 6 0 0 1 10.2-4.3"/><path class="ac" d="M28.5 13v5h-5"/><path class="ac" d="M30 22a6 6 0 0 1-10.2 4.3"/><path class="ac" d="M19.5 31v-5h5"/></svg></span><span class="or-label">Tablet repairs</span></a>
-      <a tabindex="-1" href="#services"><span class="or-ico"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect class="bd" x="14" y="13" width="20" height="22" rx="6"/><path d="M18 13l1.5-8h9l1.5 8"/><path d="M18 35l1.5 8h9l1.5-8"/><path d="M34 22h2v4h-2"/><path class="ac" d="M24 18.5V24l3.5 2.2"/></svg></span><span class="or-label">Smartwatch repairs</span></a>
+      <span tabindex="-1" ><span class="or-ico"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect class="bd" x="12" y="3" width="24" height="42" rx="5"/><path d="M21 7h6"/><circle class="ac" cx="24" cy="25" r="6.2" stroke-width="2.6" stroke-dasharray="2.435 2.435"/><circle class="ac" cx="24" cy="25" r="4.6"/><circle class="ac" cx="24" cy="25" r="1.6"/></svg></span><span class="or-label">Phone repairs</span></span>
+      <span tabindex="-1" ><span class="or-ico"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect class="bd" x="9" y="8" width="30" height="24" rx="2.5"/><path class="bd" d="M5 35h38l-1.4 3.2a2 2 0 0 1-1.8 1.2H8.2a2 2 0 0 1-1.8-1.2z"/><path class="ac" d="M14 21h5l2.5-5.5 4 10 3-4.5h5.5"/></svg></span><span class="or-label">Laptop repairs</span></span>
+      <span tabindex="-1" ><span class="or-ico"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect class="bd" x="8" y="4" width="32" height="40" rx="5"/><path d="M21 40h6"/><path class="ac" d="M18 22a6 6 0 0 1 10.2-4.3"/><path class="ac" d="M28.5 13v5h-5"/><path class="ac" d="M30 22a6 6 0 0 1-10.2 4.3"/><path class="ac" d="M19.5 31v-5h5"/></svg></span><span class="or-label">Tablet repairs</span></span>
+      <span tabindex="-1" ><span class="or-ico"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect class="bd" x="14" y="13" width="20" height="22" rx="6"/><path d="M18 13l1.5-8h9l1.5 8"/><path d="M18 35l1.5 8h9l1.5-8"/><path d="M34 22h2v4h-2"/><path class="ac" d="M24 18.5V24l3.5 2.2"/></svg></span><span class="or-label">Smartwatch repairs</span></span>
       <a tabindex="-1" href="accessories.html"><span class="or-ico"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="bd" d="M9 17h30l-2 26H11z"/><path d="M17 17v-4a7 7 0 0 1 14 0v4"/><rect class="ac" x="20.5" y="23" width="7" height="13" rx="1.8"/></svg></span><span class="or-label">Phones for sale</span></a>
       <a tabindex="-1" href="accessories.html"><span class="or-ico"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 4v9M30 4v9"/><path class="bd" d="M13 14h22v8a11 11 0 0 1-22 0z"/><path class="ac" d="M25.5 17.5L21 23.5h5.5L22 29.5"/><path d="M24 33v11"/></svg></span><span class="or-label">Chargers &amp; cables</span></a>
-      <a tabindex="-1" href="#services"><span class="or-ico"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect class="bd" x="6" y="8" width="36" height="26" rx="3"/><path d="M18 42h12M24 34v8"/><path class="ac" d="M20 16l-5 6 5 6M28 16l5 6-5 6"/></svg></span><span class="or-label">Software support</span></a>
+      <span tabindex="-1" ><span class="or-ico"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect class="bd" x="6" y="8" width="36" height="26" rx="3"/><path d="M18 42h12M24 34v8"/><path class="ac" d="M20 16l-5 6 5 6M28 16l5 6-5 6"/></svg></span><span class="or-label">Software support</span></span>
       <a tabindex="-1" href="https://wa.me/263783060943?text=Hello%2C%20I%20would%20like%20to%20ask%20about%20a%20screen%20repair." target="_blank" rel="noopener noreferrer"><span class="or-ico"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect class="bd" x="11" y="3" width="24" height="42" rx="5"/><path d="M20 7h6"/><path class="ac" d="M23 12l-3 7 4.5 3-3.5 9"/><circle class="ac" cx="35" cy="35" r="8.5" fill="#fff"/><path class="ac" d="M31 35l3 3 5-6"/></svg></span><span class="or-label">Screen repair</span></a>
     </div><div class="or-set" aria-hidden="true">
-      <a tabindex="-1" href="#services"><span class="or-ico"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect class="bd" x="12" y="3" width="24" height="42" rx="5"/><path d="M21 7h6"/><circle class="ac" cx="24" cy="25" r="6.2" stroke-width="2.6" stroke-dasharray="2.435 2.435"/><circle class="ac" cx="24" cy="25" r="4.6"/><circle class="ac" cx="24" cy="25" r="1.6"/></svg></span><span class="or-label">Phone repairs</span></a>
-      <a tabindex="-1" href="repairs.html"><span class="or-ico"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect class="bd" x="9" y="8" width="30" height="24" rx="2.5"/><path class="bd" d="M5 35h38l-1.4 3.2a2 2 0 0 1-1.8 1.2H8.2a2 2 0 0 1-1.8-1.2z"/><path class="ac" d="M14 21h5l2.5-5.5 4 10 3-4.5h5.5"/></svg></span><span class="or-label">Laptop repairs</span></a>
-      <a tabindex="-1" href="#services"><span class="or-ico"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect class="bd" x="8" y="4" width="32" height="40" rx="5"/><path d="M21 40h6"/><path class="ac" d="M18 22a6 6 0 0 1 10.2-4.3"/><path class="ac" d="M28.5 13v5h-5"/><path class="ac" d="M30 22a6 6 0 0 1-10.2 4.3"/><path class="ac" d="M19.5 31v-5h5"/></svg></span><span class="or-label">Tablet repairs</span></a>
-      <a tabindex="-1" href="#services"><span class="or-ico"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect class="bd" x="14" y="13" width="20" height="22" rx="6"/><path d="M18 13l1.5-8h9l1.5 8"/><path d="M18 35l1.5 8h9l1.5-8"/><path d="M34 22h2v4h-2"/><path class="ac" d="M24 18.5V24l3.5 2.2"/></svg></span><span class="or-label">Smartwatch repairs</span></a>
+      <span tabindex="-1" ><span class="or-ico"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect class="bd" x="12" y="3" width="24" height="42" rx="5"/><path d="M21 7h6"/><circle class="ac" cx="24" cy="25" r="6.2" stroke-width="2.6" stroke-dasharray="2.435 2.435"/><circle class="ac" cx="24" cy="25" r="4.6"/><circle class="ac" cx="24" cy="25" r="1.6"/></svg></span><span class="or-label">Phone repairs</span></span>
+      <span tabindex="-1" ><span class="or-ico"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect class="bd" x="9" y="8" width="30" height="24" rx="2.5"/><path class="bd" d="M5 35h38l-1.4 3.2a2 2 0 0 1-1.8 1.2H8.2a2 2 0 0 1-1.8-1.2z"/><path class="ac" d="M14 21h5l2.5-5.5 4 10 3-4.5h5.5"/></svg></span><span class="or-label">Laptop repairs</span></span>
+      <span tabindex="-1" ><span class="or-ico"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect class="bd" x="8" y="4" width="32" height="40" rx="5"/><path d="M21 40h6"/><path class="ac" d="M18 22a6 6 0 0 1 10.2-4.3"/><path class="ac" d="M28.5 13v5h-5"/><path class="ac" d="M30 22a6 6 0 0 1-10.2 4.3"/><path class="ac" d="M19.5 31v-5h5"/></svg></span><span class="or-label">Tablet repairs</span></span>
+      <span tabindex="-1" ><span class="or-ico"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect class="bd" x="14" y="13" width="20" height="22" rx="6"/><path d="M18 13l1.5-8h9l1.5 8"/><path d="M18 35l1.5 8h9l1.5-8"/><path d="M34 22h2v4h-2"/><path class="ac" d="M24 18.5V24l3.5 2.2"/></svg></span><span class="or-label">Smartwatch repairs</span></span>
       <a tabindex="-1" href="accessories.html"><span class="or-ico"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="bd" d="M9 17h30l-2 26H11z"/><path d="M17 17v-4a7 7 0 0 1 14 0v4"/><rect class="ac" x="20.5" y="23" width="7" height="13" rx="1.8"/></svg></span><span class="or-label">Phones for sale</span></a>
       <a tabindex="-1" href="accessories.html"><span class="or-ico"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 4v9M30 4v9"/><path class="bd" d="M13 14h22v8a11 11 0 0 1-22 0z"/><path class="ac" d="M25.5 17.5L21 23.5h5.5L22 29.5"/><path d="M24 33v11"/></svg></span><span class="or-label">Chargers &amp; cables</span></a>
-      <a tabindex="-1" href="#services"><span class="or-ico"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect class="bd" x="6" y="8" width="36" height="26" rx="3"/><path d="M18 42h12M24 34v8"/><path class="ac" d="M20 16l-5 6 5 6M28 16l5 6-5 6"/></svg></span><span class="or-label">Software support</span></a>
+      <span tabindex="-1" ><span class="or-ico"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect class="bd" x="6" y="8" width="36" height="26" rx="3"/><path d="M18 42h12M24 34v8"/><path class="ac" d="M20 16l-5 6 5 6M28 16l5 6-5 6"/></svg></span><span class="or-label">Software support</span></span>
       <a tabindex="-1" href="https://wa.me/263783060943?text=Hello%2C%20I%20would%20like%20to%20ask%20about%20a%20screen%20repair." target="_blank" rel="noopener noreferrer"><span class="or-ico"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect class="bd" x="11" y="3" width="24" height="42" rx="5"/><path d="M20 7h6"/><path class="ac" d="M23 12l-3 7 4.5 3-3.5 9"/><circle class="ac" cx="35" cy="35" r="8.5" fill="#fff"/><path class="ac" d="M31 35l3 3 5-6"/></svg></span><span class="or-label">Screen repair</span></a>
     
-      <a tabindex="-1" href="#services"><span class="or-ico"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect class="bd" x="12" y="3" width="24" height="42" rx="5"/><path d="M21 7h6"/><circle class="ac" cx="24" cy="25" r="6.2" stroke-width="2.6" stroke-dasharray="2.435 2.435"/><circle class="ac" cx="24" cy="25" r="4.6"/><circle class="ac" cx="24" cy="25" r="1.6"/></svg></span><span class="or-label">Phone repairs</span></a>
-      <a tabindex="-1" href="repairs.html"><span class="or-ico"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect class="bd" x="9" y="8" width="30" height="24" rx="2.5"/><path class="bd" d="M5 35h38l-1.4 3.2a2 2 0 0 1-1.8 1.2H8.2a2 2 0 0 1-1.8-1.2z"/><path class="ac" d="M14 21h5l2.5-5.5 4 10 3-4.5h5.5"/></svg></span><span class="or-label">Laptop repairs</span></a>
-      <a tabindex="-1" href="#services"><span class="or-ico"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect class="bd" x="8" y="4" width="32" height="40" rx="5"/><path d="M21 40h6"/><path class="ac" d="M18 22a6 6 0 0 1 10.2-4.3"/><path class="ac" d="M28.5 13v5h-5"/><path class="ac" d="M30 22a6 6 0 0 1-10.2 4.3"/><path class="ac" d="M19.5 31v-5h5"/></svg></span><span class="or-label">Tablet repairs</span></a>
-      <a tabindex="-1" href="#services"><span class="or-ico"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect class="bd" x="14" y="13" width="20" height="22" rx="6"/><path d="M18 13l1.5-8h9l1.5 8"/><path d="M18 35l1.5 8h9l1.5-8"/><path d="M34 22h2v4h-2"/><path class="ac" d="M24 18.5V24l3.5 2.2"/></svg></span><span class="or-label">Smartwatch repairs</span></a>
+      <span tabindex="-1" ><span class="or-ico"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect class="bd" x="12" y="3" width="24" height="42" rx="5"/><path d="M21 7h6"/><circle class="ac" cx="24" cy="25" r="6.2" stroke-width="2.6" stroke-dasharray="2.435 2.435"/><circle class="ac" cx="24" cy="25" r="4.6"/><circle class="ac" cx="24" cy="25" r="1.6"/></svg></span><span class="or-label">Phone repairs</span></span>
+      <span tabindex="-1" ><span class="or-ico"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect class="bd" x="9" y="8" width="30" height="24" rx="2.5"/><path class="bd" d="M5 35h38l-1.4 3.2a2 2 0 0 1-1.8 1.2H8.2a2 2 0 0 1-1.8-1.2z"/><path class="ac" d="M14 21h5l2.5-5.5 4 10 3-4.5h5.5"/></svg></span><span class="or-label">Laptop repairs</span></span>
+      <span tabindex="-1" ><span class="or-ico"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect class="bd" x="8" y="4" width="32" height="40" rx="5"/><path d="M21 40h6"/><path class="ac" d="M18 22a6 6 0 0 1 10.2-4.3"/><path class="ac" d="M28.5 13v5h-5"/><path class="ac" d="M30 22a6 6 0 0 1-10.2 4.3"/><path class="ac" d="M19.5 31v-5h5"/></svg></span><span class="or-label">Tablet repairs</span></span>
+      <span tabindex="-1" ><span class="or-ico"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect class="bd" x="14" y="13" width="20" height="22" rx="6"/><path d="M18 13l1.5-8h9l1.5 8"/><path d="M18 35l1.5 8h9l1.5-8"/><path d="M34 22h2v4h-2"/><path class="ac" d="M24 18.5V24l3.5 2.2"/></svg></span><span class="or-label">Smartwatch repairs</span></span>
       <a tabindex="-1" href="accessories.html"><span class="or-ico"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="bd" d="M9 17h30l-2 26H11z"/><path d="M17 17v-4a7 7 0 0 1 14 0v4"/><rect class="ac" x="20.5" y="23" width="7" height="13" rx="1.8"/></svg></span><span class="or-label">Phones for sale</span></a>
       <a tabindex="-1" href="accessories.html"><span class="or-ico"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 4v9M30 4v9"/><path class="bd" d="M13 14h22v8a11 11 0 0 1-22 0z"/><path class="ac" d="M25.5 17.5L21 23.5h5.5L22 29.5"/><path d="M24 33v11"/></svg></span><span class="or-label">Chargers &amp; cables</span></a>
-      <a tabindex="-1" href="#services"><span class="or-ico"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect class="bd" x="6" y="8" width="36" height="26" rx="3"/><path d="M18 42h12M24 34v8"/><path class="ac" d="M20 16l-5 6 5 6M28 16l5 6-5 6"/></svg></span><span class="or-label">Software support</span></a>
+      <span tabindex="-1" ><span class="or-ico"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect class="bd" x="6" y="8" width="36" height="26" rx="3"/><path d="M18 42h12M24 34v8"/><path class="ac" d="M20 16l-5 6 5 6M28 16l5 6-5 6"/></svg></span><span class="or-label">Software support</span></span>
       <a tabindex="-1" href="https://wa.me/263783060943?text=Hello%2C%20I%20would%20like%20to%20ask%20about%20a%20screen%20repair." target="_blank" rel="noopener noreferrer"><span class="or-ico"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect class="bd" x="11" y="3" width="24" height="42" rx="5"/><path d="M20 7h6"/><path class="ac" d="M23 12l-3 7 4.5 3-3.5 9"/><circle class="ac" cx="35" cy="35" r="8.5" fill="#fff"/><path class="ac" d="M31 35l3 3 5-6"/></svg></span><span class="or-label">Screen repair</span></a>
     </div></div></nav>
-        <section class="wrap section" id="services" aria-labelledby="services-title">
-      <div class="section-head">
-        <div><p class="section-kicker">Find the service you need</p><h2 id="services-title">What needs fixing?</h2><p class="section-lede">Search by repair type or the problem you are having with your phone.</p></div>
-        </div>
-      <div class="filters" role="group" aria-label="Filter services">
-        <button class="filter active" type="button" data-filter="all">All services</button>
-        <button class="filter" type="button" data-filter="screen">Screen</button>
-        <button class="filter" type="button" data-filter="power">Battery & charging</button>
-        <button class="filter" type="button" data-filter="software">Software</button>
-        <button class="filter" type="button" data-filter="other">Other</button>
-      </div>
-      <div class="service-grid" id="service-grid">
-        <article class="service-card has-service-photo" data-category="screen" data-search="screen glass cracked broken touch display touchscreen">
-          <span class="service-icon service-photo"><img src="assets/phone-screen-assembly.webp" alt="Phone screen assembly"></span><h3>Screen &amp; glass</h3><a class="service-link" href="https://wa.me/263783060943" data-service="Screen & glass">Select service <svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-        </article>
-        <article class="service-card has-service-photo" data-category="power" data-search="battery charge charging charger power drains quickly">
-          <span class="service-icon service-photo"><img src="assets/phone-battery-repair.webp" alt="Phone battery repair"></span><h3>Battery &amp; charging</h3><a class="service-link" href="https://wa.me/263783060943" data-service="Battery & charging">Select service <svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-        </article>
-        <article class="service-card has-service-photo" data-category="power" data-search="charging port cable charger socket plug">
-          <span class="service-icon service-photo"><img src="assets/charging-port-repair.webp" alt="Phone charging port repair" loading="lazy"></span><h3>Charging port</h3><a class="service-link" href="https://wa.me/263783060943" data-service="Charging port">Select service <svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-        </article>
-        <article class="service-card has-service-photo" data-category="software" data-search="software app system slow password update settings">
-          <span class="service-icon service-photo"><img src="assets/software-settings-support.webp" alt="Phone software repair" loading="lazy"></span><h3>Software &amp; settings</h3><a class="service-link" href="https://wa.me/263783060943" data-service="Software & settings">Select service <svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-        </article>
-        <article class="service-card has-service-photo" data-category="other" data-search="camera photos pictures speaker microphone sound audio">
-          <span class="service-icon service-photo"><img src="assets/microphone-repair.webp" alt="Phone microphone repair" loading="lazy"></span><h3>Camera &amp; audio</h3><a class="service-link" href="https://wa.me/263783060943" data-service="Camera & audio">Select service <svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-        </article>
-        <article class="service-card" data-category="other" data-search="water damage diagnostics inspection other problem">
-          <span class="service-icon service-art" data-art="tools" aria-hidden="true"></span><h3>Other issues &amp; diagnostics</h3><a class="service-link" href="https://wa.me/263783060943" data-service="Other issue / diagnostics">Select service <svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-        </article>
-      </div>
-      <p class="empty-state" id="empty-state">No matching service found. Try another search or choose "Other".</p>
-    </section>
+        <p class="empty-state" id="empty-state" hidden></p>
 <section class="wrap section before-after-section" aria-labelledby="before-after-title">
       <div class="before-after-grid">
         <div class="before-after-copy">
@@ -1386,7 +1342,7 @@ requestAnimationFrame(loop);
         <div class="footer-column">
           <h2 class="footer-heading">Explore</h2>
           <nav class="footer-links" aria-label="Explore">
-            <a href="#services">Our services</a>
+            
             <a href="#home">Repair tools</a>
             <a href="adverts.html">Featured adverts</a>
             <a href="#accessories">Accessories shop</a>
@@ -1857,8 +1813,7 @@ requestAnimationFrame(loop);
       function closeIt() { box.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); input.blur(); }
       function submit() {
         if (target) { target.value = input.value; target.dispatchEvent(new Event('input', { bubbles: true })); }
-        var s = document.getElementById('services');
-        if (s) s.scrollIntoView({ behavior: 'smooth' });
+        
       }
       btn.addEventListener('click', function () {
         if (!box.classList.contains('open')) openIt();
@@ -1933,8 +1888,7 @@ requestAnimationFrame(loop);
   function closeIt() { isOpen = false; btn.setAttribute('aria-expanded', 'false'); input.blur(); input.style.setProperty('pointer-events', 'none', 'important'); animate(40); }
   function submit() {
     if (target) { target.value = input.value; target.dispatchEvent(new Event('input', { bubbles: true })); }
-    var s = document.getElementById('services');
-    if (s) s.scrollIntoView({ behavior: 'smooth' });
+    
   }
   btn.addEventListener('click', function () {
     if (!isOpen) openIt();
@@ -2014,8 +1968,7 @@ requestAnimationFrame(loop);
   });
 })();
 </script><script>
-(function(){function go(){if(location.hash==='#services'){var s=document.getElementById('services');if(s){setTimeout(function(){s.scrollIntoView({behavior:'smooth',block:'start'});},50);}}}
-window.addEventListener('hashchange',go);window.addEventListener('load',go);})();
+
 </script>
 <script>(function(){var s=document.querySelectorAll(".hs-slide");if(s.length&&!document.querySelector(".hs-slide.active"))s[0].classList.add("active");})();</script><!-- LT-FOOTER-FIX-START -->
 <style id="lt-footer-fix">
