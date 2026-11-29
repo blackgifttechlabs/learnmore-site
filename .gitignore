@@ -16,3 +16,15 @@ backup-*/
 *.svc3bak
 *.repbak
 *.mobilebak
+
+*.gvbak
+*.pwbak
+*.macbak
+*.nlbak
+*.loginbak
+*.vmbak
+*.macbtnbak
+*.stripbak
+*.an2bak
+*.anbak
+*.bak
