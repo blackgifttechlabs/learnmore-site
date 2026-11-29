@@ -135,7 +135,8 @@
     "tab-accessories": "Sale Items & Catalog",
     "tab-newsletter": "Newsletter Subscribers",
     "tab-articles": "Articles",
-    "tab-analytics": "Analytics"
+    "tab-analytics": "Analytics",
+    "tab-settings": "Settings"
   };
 
   function switchTab(tabId) {

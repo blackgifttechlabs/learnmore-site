@@ -1401,7 +1401,13 @@
             <span>Analytics</span>
           </div>
         </button>
-        <a href="index.html" target="_blank" class="nav-item">
+        <button class="nav-item" data-tab="tab-settings" type="button">
+          <div class="nav-item-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+            <span>Settings</span>
+          </div>
+        </button>
+<a href="index.html" target="_blank" class="nav-item">
           <div class="nav-item-left">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
@@ -1786,6 +1792,7 @@
                         <option value="Screen protectors">Screen protectors</option>
                         <option value="Earphones &amp; headsets">Earphones &amp; headsets</option>
                         <option value="Power banks">Power banks</option>
+<option value="Repair Machines">Repair Machines</option>
                         <option value="Other">Other</option>
                       </select>
                     </div>
@@ -1865,6 +1872,20 @@
 
         <!-- ARTICLES-FEATURE -->
         <div id="tab-articles" class="tab-content" hidden></div><div id="tab-analytics" class="tab-content" hidden></div>
+<div id="tab-settings" class="tab-content" hidden>
+  <div class="panel-box" style="max-width:480px;width:100%;padding:18px">
+    <h2 class="panel-title" style="margin:0 0 4px">Change password</h2>
+    <p style="margin:0 0 14px;font-size:.8rem;color:var(--text-muted)">Use at least 10 characters. You will need your current password.</p>
+    <form id="pw-form" autocomplete="off">
+      <div class="form-group"><label class="form-label" for="pw-current">Current password</label><input id="pw-current" class="input-field" type="password" autocomplete="current-password" required></div>
+      <div class="form-group"><label class="form-label" for="pw-new">New password</label><input id="pw-new" class="input-field" type="password" autocomplete="new-password" minlength="10" required></div>
+      <div class="form-group"><label class="form-label" for="pw-confirm">Confirm new password</label><input id="pw-confirm" class="input-field" type="password" autocomplete="new-password" minlength="10" required></div>
+      <label style="display:flex;gap:8px;align-items:center;font-size:.8rem;margin:4px 0 12px;cursor:pointer"><input type="checkbox" id="pw-show"> Show passwords</label>
+      <p id="pw-msg" role="status" aria-live="polite" style="min-height:1.2em;margin:0 0 10px;font-size:.82rem"></p>
+      <button id="pw-btn" class="btn btn-supabase" type="submit">Update password</button>
+    </form>
+  </div>
+</div>
 </main>
     </div>
   </div>
@@ -2014,6 +2035,63 @@ body {
 </style>
 <script>(function(){function s(){document.documentElement.style.setProperty('--app-h',window.innerHeight+'px');}s();window.addEventListener('resize',s);window.addEventListener('orientationchange',s);})();</script>
 <!-- LT-MOBILE-FIX-END -->
+<!-- LT-SETTINGS-PW-START -->
+<style>#tab-settings:not([hidden]){display:block!important;overflow-y:auto!important;padding:4px 2px calc(40px + env(safe-area-inset-bottom)) 0}#tab-settings .input-field{font-size:16px}</style>
+<script>
+(function(){
+var f=document.getElementById('pw-form');if(!f)return;
+var cur=document.getElementById('pw-current'),nw=document.getElementById('pw-new'),cf=document.getElementById('pw-confirm'),msg=document.getElementById('pw-msg'),btn=document.getElementById('pw-btn'),show=document.getElementById('pw-show');
+function say(t,ok){msg.textContent=t;msg.style.color=ok?'#16a34a':'#dc2626';}
+show.addEventListener('change',function(){[cur,nw,cf].forEach(function(i){i.type=show.checked?'text':'password';});});
+f.addEventListener('submit',function(e){e.preventDefault();
+if(nw.value.length<10){say('Use at least 10 characters.',false);return;}
+if(nw.value!==cf.value){say('The new passwords do not match.',false);return;}
+btn.disabled=true;say('Saving...',true);
+fetch('/api/admin/change-password',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({current:cur.value,next:nw.value})})
+.then(function(r){return r.json().catch(function(){return {};}).then(function(d){return {ok:r.ok,d:d};});})
+.then(function(x){if(x.ok){f.reset();show.checked=false;[cur,nw,cf].forEach(function(i){i.type='password';});say('Password updated. Use it next time you sign in.',true);}else{say(x.d.detail||'Could not update the password.',false);}})
+.catch(function(){say('Network error. Try again.',false);})
+.then(function(){btn.disabled=false;});
+});
+})();
+</script>
+<!-- LT-SETTINGS-PW-END -->
 <script src="analytics.js"></script>
-</body>
+<!-- LT-ANALYTICS-SCROLL-START -->
+<style>
+html body #app-layout .app-main .app-content #tab-analytics.tab-content:not([hidden]) {
+  display: block !important;
+  flex: 1 1 0 !important;
+  min-height: 0 !important;
+  height: 100% !important;
+  max-height: 100% !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: calc(48px + env(safe-area-inset-bottom)) !important;
+}
+</style>
+<!-- LT-ANALYTICS-SCROLL-END --><!-- LT-LOGIN-MOBILE-START -->
+<style>
+@media (max-width: 900px) {
+  html body #login-screen.login-screen:not([hidden]) {
+    position: fixed; inset: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    width: 100%; height: var(--app-h, 100dvh); min-height: 0;
+    padding: 64px 16px calc(24px + env(safe-area-inset-bottom));
+    box-sizing: border-box; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  }
+  #login-screen .login-topbar { position: absolute; top: 12px; right: 12px; left: auto; }
+  #login-screen .login-brand { display: none; }
+  #login-screen .login-card {
+    width: 100%; max-width: 420px; margin: auto; box-sizing: border-box;
+    padding: 24px 20px;
+  }
+  #login-screen .login-header { text-align: center; }
+  #login-screen .login-logo { margin-left: auto; margin-right: auto; }
+  #login-screen .login-card .input-field { width: 100%; box-sizing: border-box; min-height: 46px; font-size: 16px; }
+  #login-screen .login-card .btn-block { width: 100%; min-height: 46px; font-size: 1rem; }
+}
+</style>
+<!-- LT-LOGIN-MOBILE-END --></body>
 </html>

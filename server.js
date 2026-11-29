@@ -1,7 +1,7 @@
 import { createServer } from 'node:http';
 import { createReadStream, mkdirSync, unlinkSync, existsSync, writeFileSync, readFileSync } from 'node:fs';
 import { dirname, extname, join, normalize, resolve, sep } from 'node:path';
-import { createHmac, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
+import { createHmac, randomBytes, randomUUID, scryptSync, timingSafeEqual } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
 import { tmpdir } from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -115,6 +115,35 @@ function passwordMatches(candidate) {
   const supplied = Buffer.from(String(candidate ?? ''), 'utf8');
   const expected = Buffer.from(ADMIN_PASSWORD, 'utf8');
   return supplied.length === expected.length && timingSafeEqual(supplied, expected);
+}
+async function adminStoredHash() {
+  try {
+    if (USE_SUPABASE) {
+      const r = await supabaseRest('/rest/v1/admin_settings?key=eq.admin_password&select=value&limit=1');
+      return Array.isArray(r) && r[0] ? String(r[0].value) : null;
+    }
+    db.exec('CREATE TABLE IF NOT EXISTS admin_settings (key TEXT PRIMARY KEY, value TEXT NOT NULL, updated_at TEXT)');
+    const row = db.prepare('SELECT value FROM admin_settings WHERE key=?').get('admin_password');
+    return row ? String(row.value) : null;
+  } catch (error) {
+    if (String(error && error.message || '').includes('admin_settings')) return null;
+    throw error;
+  }
+}
+function hashAdminPassword(pw) {
+  const salt = randomBytes(16);
+  return 'scrypt$' + salt.toString('hex') + '$' + scryptSync(pw, salt, 64).toString('hex');
+}
+function verifyAdminHash(pw, stored) {
+  const p = String(stored).split('$');
+  if (p.length !== 3 || p[0] !== 'scrypt') return false;
+  const salt = Buffer.from(p[1], 'hex'), expected = Buffer.from(p[2], 'hex');
+  const got = scryptSync(String(pw ?? ''), salt, expected.length);
+  return got.length === expected.length && timingSafeEqual(got, expected);
+}
+async function adminPasswordOk(pw) {
+  const stored = await adminStoredHash();
+  return stored ? verifyAdminHash(pw, stored) : passwordMatches(pw);
 }
 function cookieValue(req, key) {
   const cookie = req.headers.cookie || '';
@@ -422,13 +451,36 @@ async function handle(req, res) {
     }
     if (req.method === 'POST' && pathname === '/api/admin/login') {
       const input = await readJson(req);
-      if (String(input.username ?? '') !== ADMIN_USER || !passwordMatches(input.password)) {
+      if (String(input.username ?? '') !== ADMIN_USER || !(await adminPasswordOk(input.password))) {
         return fail(res, 401, 'Admin username or password is incorrect.');
       }
       const expiry = String(Date.now() + 12 * 60 * 60 * 1000);
       const signature = createHmac('sha256', SESSION_SECRET).update(expiry).digest('hex');
       const secure = IS_VERCEL || req.headers['x-forwarded-proto'] === 'https' ? '; Secure' : '';
       return json(res, 200, { authenticated: true }, { 'Set-Cookie': `learnotech_session=${expiry}.${signature}; Path=/; HttpOnly; SameSite=Lax; Max-Age=43200${secure}` });
+    }
+    if (req.method === 'POST' && pathname === '/api/admin/change-password') {
+      if (!requireAdmin(req, res)) return;
+      const input = await readJson(req);
+      const current = String(input.current ?? ''), next = String(input.next ?? '');
+      if (!(await adminPasswordOk(current))) return fail(res, 400, 'Your current password is incorrect.');
+      if (next.length < 10 || next.length > 200) return fail(res, 400, 'Use a new password of 10 to 200 characters.');
+      if (next === current) return fail(res, 400, 'The new password must be different from the current one.');
+      const value = hashAdminPassword(next), now = new Date().toISOString();
+      try {
+        if (USE_SUPABASE) {
+          const ex = await supabaseRest('/rest/v1/admin_settings?key=eq.admin_password&select=key&limit=1');
+          if (Array.isArray(ex) && ex.length) await supabaseRest('/rest/v1/admin_settings?key=eq.admin_password', { method: 'PATCH', body: JSON.stringify({ value, updated_at: now }) });
+          else await supabaseRest('/rest/v1/admin_settings', { method: 'POST', body: JSON.stringify({ key: 'admin_password', value, updated_at: now }) });
+        } else {
+          db.exec('CREATE TABLE IF NOT EXISTS admin_settings (key TEXT PRIMARY KEY, value TEXT NOT NULL, updated_at TEXT)');
+          db.prepare('INSERT OR REPLACE INTO admin_settings (key, value, updated_at) VALUES (?, ?, ?)').run('admin_password', value, now);
+        }
+      } catch (error) {
+        if (String(error && error.message || '').includes('admin_settings')) return fail(res, 503, 'Run the admin_settings SQL in Supabase first, then try again.');
+        throw error;
+      }
+      return json(res, 200, { success: true });
     }
     if (req.method === 'POST' && pathname === '/api/admin/logout') {
       return json(res, 200, { authenticated: false }, { 'Set-Cookie': 'learnotech_session=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0' });

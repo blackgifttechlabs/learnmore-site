@@ -303,3 +303,11 @@ $$;
 
 REVOKE ALL ON FUNCTION public.analytics_summary(INTEGER) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.analytics_summary(INTEGER) TO service_role;
+
+-- admin password storage
+create table if not exists public.admin_settings (
+  key text primary key,
+  value text not null,
+  updated_at timestamptz not null default timezone('utc'::text, now())
+);
+alter table public.admin_settings enable row level security;

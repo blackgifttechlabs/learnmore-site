@@ -1,0 +1,282 @@
+[
+    {
+        "sort":  1,
+        "name":  "Student Biological Microscope",
+        "description":  "Monocular compound microscope",
+        "image_url":  "/assets/catalog/01-student-biological-microscope.webp",
+        "category":  "Repair Machines"
+    },
+    {
+        "sort":  2,
+        "name":  "Binocular Stereo Microscope",
+        "description":  "Large base with red repair mat",
+        "image_url":  "/assets/catalog/02-binocular-stereo-microscope.webp",
+        "category":  "Repair Machines"
+    },
+    {
+        "sort":  3,
+        "name":  "Trinocular Stereo Microscope",
+        "description":  "Pillar stand",
+        "image_url":  "/assets/catalog/03-trinocular-stereo-microscope.webp",
+        "category":  "Repair Machines"
+    },
+    {
+        "sort":  4,
+        "name":  "Trinocular Microscope with Screen",
+        "description":  "Mounted tablet display",
+        "image_url":  "/assets/catalog/04-trinocular-microscope-with-screen.webp",
+        "category":  "Repair Machines"
+    },
+    {
+        "sort":  5,
+        "name":  "Trinocular Microscope with Monitor",
+        "description":  "Side-mounted display",
+        "image_url":  "/assets/catalog/05-trinocular-microscope-with-monitor.webp",
+        "category":  "Repair Machines"
+    },
+    {
+        "sort":  6,
+        "name":  "Binocular Microscope",
+        "description":  "Pillar stand, flat base",
+        "image_url":  "/assets/catalog/06-binocular-microscope.webp",
+        "category":  "Repair Machines"
+    },
+    {
+        "sort":  7,
+        "name":  "Trinocular Inspection Microscope",
+        "description":  "Wide stage stand",
+        "image_url":  "/assets/catalog/07-trinocular-inspection-microscope.webp",
+        "category":  "Repair Machines"
+    },
+    {
+        "sort":  8,
+        "name":  "Binocular Microscope with Boom Stand",
+        "description":  "Swing arm on round base",
+        "image_url":  "/assets/catalog/08-binocular-microscope-with-boom-stand.webp",
+        "category":  "Repair Machines"
+    },
+    {
+        "sort":  9,
+        "name":  "Compound Microscope",
+        "description":  "Curved base, lab type",
+        "image_url":  "/assets/catalog/09-compound-microscope.webp",
+        "category":  "Repair Machines"
+    },
+    {
+        "sort":  10,
+        "name":  "Microscope with Camera",
+        "description":  "Camera on pillar stand",
+        "image_url":  "/assets/catalog/10-microscope-with-camera.webp",
+        "category":  "Repair Machines"
+    },
+    {
+        "sort":  11,
+        "name":  "Trinocular Microscope with Tablet",
+        "description":  "Large base with display",
+        "image_url":  "/assets/catalog/11-trinocular-microscope-with-tablet.webp",
+        "category":  "Repair Machines"
+    },
+    {
+        "sort":  12,
+        "name":  "Microscope Camera Cube",
+        "description":  "Compact camera unit",
+        "image_url":  "/assets/catalog/12-microscope-camera-cube.webp",
+        "category":  "Repair Machines"
+    },
+    {
+        "sort":  13,
+        "name":  "HD Microscope Camera",
+        "description":  "Lens with side panel",
+        "image_url":  "/assets/catalog/13-hd-microscope-camera.webp",
+        "category":  "Repair Machines"
+    },
+    {
+        "sort":  14,
+        "name":  "C-Mount Camera",
+        "description":  "Black body, large lens",
+        "image_url":  "/assets/catalog/14-c-mount-camera.webp",
+        "category":  "Repair Machines"
+    },
+    {
+        "sort":  15,
+        "name":  "Compact Microscope Camera",
+        "description":  "Cube camera",
+        "image_url":  "/assets/catalog/15-compact-microscope-camera.webp",
+        "category":  "Repair Machines"
+    },
+    {
+        "sort":  16,
+        "name":  "Microscope Camera with Display Panel",
+        "description":  "Control buttons on body",
+        "image_url":  "/assets/catalog/16-microscope-camera-with-display-panel.webp",
+        "category":  "Repair Machines"
+    },
+    {
+        "sort":  17,
+        "name":  "HD Monitor",
+        "description":  "Display for microscope camera",
+        "image_url":  "/assets/catalog/17-hd-monitor.webp",
+        "category":  "Repair Machines"
+    },
+    {
+        "sort":  18,
+        "name":  "Universal Pillar Stand",
+        "description":  "Single column, round base",
+        "image_url":  "/assets/catalog/18-universal-pillar-stand.webp",
+        "category":  "Repair Machines"
+    },
+    {
+        "sort":  19,
+        "name":  "Articulated Arm Stand",
+        "description":  "Folding arm",
+        "image_url":  "/assets/catalog/19-articulated-arm-stand.webp",
+        "category":  "Repair Machines"
+    },
+    {
+        "sort":  20,
+        "name":  "Dual Pillar Stand",
+        "description":  "Two-column stand",
+        "image_url":  "/assets/catalog/20-dual-pillar-stand.webp",
+        "category":  "Repair Machines"
+    },
+    {
+        "sort":  21,
+        "name":  "Microscope with Side Arm Mount",
+        "description":  "Arm-mounted head",
+        "image_url":  "/assets/catalog/21-microscope-with-side-arm-mount.webp",
+        "category":  "Repair Machines"
+    },
+    {
+        "sort":  22,
+        "name":  "Long Boom Arm Stand",
+        "description":  "Extended horizontal arm",
+        "image_url":  "/assets/catalog/22-long-boom-arm-stand.webp",
+        "category":  "Repair Machines"
+    },
+    {
+        "sort":  23,
+        "name":  "Tilting Microscope Stand",
+        "description":  "Angled head on base plate",
+        "image_url":  "/assets/catalog/23-tilting-microscope-stand.webp",
+        "category":  "Repair Machines"
+    },
+    {
+        "sort":  24,
+        "name":  "Clamp Mount Microscope",
+        "description":  "Compact arm mount",
+        "image_url":  "/assets/catalog/24-clamp-mount-microscope.webp",
+        "category":  "Repair Machines"
+    },
+    {
+        "sort":  25,
+        "name":  "Auxiliary Barlow Lens",
+        "description":  "Lens attachment",
+        "image_url":  "/assets/catalog/25-auxiliary-barlow-lens.webp",
+        "category":  "Repair Machines"
+    },
+    {
+        "sort":  26,
+        "name":  "Digital Microscope Control Box",
+        "description":  "Screen and ports",
+        "image_url":  "/assets/catalog/26-digital-microscope-control-box.webp",
+        "category":  "Repair Machines"
+    },
+    {
+        "sort":  27,
+        "name":  "Repair Station Box",
+        "description":  "Multi-port unit",
+        "image_url":  "/assets/catalog/27-repair-station-box.webp",
+        "category":  "Repair Machines"
+    },
+    {
+        "sort":  28,
+        "name":  "Angled Microscope Head",
+        "description":  "Tilted head on mount",
+        "image_url":  "/assets/catalog/28-angled-microscope-head.webp",
+        "category":  "Repair Machines"
+    },
+    {
+        "sort":  29,
+        "name":  "Video Capture Box",
+        "description":  "Grey metal unit",
+        "image_url":  "/assets/catalog/29-video-capture-box.webp",
+        "category":  "Repair Machines"
+    },
+    {
+        "sort":  30,
+        "name":  "Compact Camera Unit",
+        "description":  "Small cube body",
+        "image_url":  "/assets/catalog/30-compact-camera-unit.webp",
+        "category":  "Repair Machines"
+    },
+    {
+        "sort":  31,
+        "name":  "Handheld Display Unit",
+        "description":  "White body with screen",
+        "image_url":  "/assets/catalog/31-handheld-display-unit.webp",
+        "category":  "Repair Machines"
+    },
+    {
+        "sort":  32,
+        "name":  "Microscope Camera with Light",
+        "description":  "Black body",
+        "image_url":  "/assets/catalog/32-microscope-camera-with-light.webp",
+        "category":  "Repair Machines"
+    },
+    {
+        "sort":  33,
+        "name":  "Control Box with Display",
+        "description":  "Dials and screen",
+        "image_url":  "/assets/catalog/33-control-box-with-display.webp",
+        "category":  "Repair Machines"
+    },
+    {
+        "sort":  34,
+        "name":  "Camera Control Unit",
+        "description":  "Red knobs",
+        "image_url":  "/assets/catalog/34-camera-control-unit.webp",
+        "category":  "Repair Machines"
+    },
+    {
+        "sort":  35,
+        "name":  "Camera Cube with Lens",
+        "description":  "Teal body",
+        "image_url":  "/assets/catalog/35-camera-cube-with-lens.webp",
+        "category":  "Repair Machines"
+    },
+    {
+        "sort":  36,
+        "name":  "Objective Lens Ring",
+        "description":  "Large lens attachment",
+        "image_url":  "/assets/catalog/36-objective-lens-ring.webp",
+        "category":  "Repair Machines"
+    },
+    {
+        "sort":  37,
+        "name":  "Camera with Focus Ring",
+        "description":  "Red focus ring",
+        "image_url":  "/assets/catalog/37-camera-with-focus-ring.webp",
+        "category":  "Repair Machines"
+    },
+    {
+        "sort":  38,
+        "name":  "Video Processor Box",
+        "description":  "Teal metal unit",
+        "image_url":  "/assets/catalog/38-video-processor-box.webp",
+        "category":  "Repair Machines"
+    },
+    {
+        "sort":  39,
+        "name":  "Flat Base Plate",
+        "description":  "Black mounting plate",
+        "image_url":  "/assets/catalog/39-flat-base-plate.webp",
+        "category":  "Repair Machines"
+    },
+    {
+        "sort":  40,
+        "name":  "Dual Arm Stand Clamp",
+        "description":  "Cross arm mount",
+        "image_url":  "/assets/catalog/40-dual-arm-stand-clamp.webp",
+        "category":  "Repair Machines"
+    }
+]
