@@ -1301,7 +1301,7 @@
       <form id="login-form">
         <div class="form-group">
           <label class="form-label" for="login-username">Username</label>
-          <input id="login-username" class="input-field" type="text" autocomplete="username" placeholder="e.g. Kevin" required>
+          <input id="login-username" class="input-field" type="text" autocomplete="username" placeholder="Username" required>
         </div>
 
         <div class="form-group">
@@ -1321,10 +1321,7 @@
         </button>
       </form>
 
-      <div style="text-align:center; margin-top:16px; font-size:0.75rem; color:var(--text-dim)">
-        Need access? <a href="https://wa.me/263783060943?text=Hello%2C%20I%20would%20like%20to%20request%20Admin%20access." target="_blank" style="color:#1473e6; font-weight:600">Request via WhatsApp ↗</a>
       </div>
-    </div>
   </section>
 
   <!-- ========================================================= -->
@@ -2093,5 +2090,90 @@ html body #app-layout .app-main .app-content #tab-analytics.tab-content:not([hid
   #login-screen .login-card .btn-block { width: 100%; min-height: 46px; font-size: 1rem; }
 }
 </style>
-<!-- LT-LOGIN-MOBILE-END --></body>
+<!-- LT-LOGIN-MOBILE-END --><style id="lt-skel-css">.lt-skel{color:transparent!important;border-radius:6px;background:linear-gradient(90deg,rgba(128,128,128,.14) 25%,rgba(128,128,128,.3) 37%,rgba(128,128,128,.14) 63%)!important;background-size:400% 100%;animation:lt-sh 1.3s ease infinite;pointer-events:none}.lt-skel *{visibility:hidden}@keyframes lt-sh{0%{background-position:100% 50%}100%{background-position:0 50%}}</style>
+<script id="lt-skel-js">
+(function(){var of=window.fetch,pend=0,tm;
+function targets(){return document.querySelectorAll('#tab-overview [id^="ov-"], #tab-overview .ov-big');}
+function on(){var t=document.getElementById('tab-overview');if(!t||t.hidden)return;pend++;targets().forEach(function(e){e.classList.add('lt-skel');});clearTimeout(tm);tm=setTimeout(off,10000);}
+function off(){targets().forEach(function(e){e.classList.remove('lt-skel');});pend=0;}
+function done(){pend=Math.max(0,pend-1);if(!pend)setTimeout(off,150);}
+window.fetch=function(u){var url=String((u&&u.url)||u||'');var hit=/\/api\/admin\/(analytics|accessories|adverts|newsletter|articles)/.test(url);if(hit)on();var p=of.apply(this,arguments);if(hit){p.then(done,done);}return p;};
+})();
+</script>
+<script id="lt-users-js">
+(function(){
+var tab=document.getElementById('tab-settings');if(!tab||document.getElementById('lt-users'))return;
+var box=document.createElement('div');box.id='lt-users';box.style.cssText='max-width:560px;margin:28px 0 0;padding:0 2px';tab.appendChild(box);
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function api(u,o){o=o||{};o.credentials='same-origin';o.headers=Object.assign({'Accept':'application/json','Content-Type':'application/json'},o.headers||{});return fetch(u,o).then(function(r){return r.json().catch(function(){return {};}).then(function(d){if(!r.ok)throw new Error(d.detail||d.error||('Error '+r.status));return d;});});}
+function say(id,m,ok){var e=document.getElementById(id);if(!e)return;e.style.color=ok?'#15803d':'#b91c1c';e.textContent=m;}
+var me=null;
+function fg(l,i){return '<div class="form-group"><label class="form-label">'+l+'</label>'+i+'</div>';}
+function render(d){
+var h='<h2 class="panel-title" style="margin:0 0 4px">Account</h2><p style="margin:0 0 12px;font-size:.8rem;color:var(--text-muted)">Signed in as <b>'+esc(me.name)+'</b> ('+(me.role==='super'?'super admin':'admin')+').</p>'
++'<form id="lt-un-form" autocomplete="off">'+fg('New username','<input id="lt-un-new" class="input-field" required minlength="3" maxlength="32" autocomplete="off">')+fg('Current password','<input id="lt-un-pw" class="input-field" type="password" required autocomplete="current-password">')+'<p id="lt-un-msg" role="status" style="min-height:1.2em;margin:0 0 10px;font-size:.82rem"></p><button class="btn btn-supabase" type="submit">Change username</button></form>';
+if(me.role==='super'){
+h+='<hr style="margin:26px 0;border:0;border-top:1px solid var(--border)"><h2 class="panel-title" style="margin:0 0 4px">Other admins</h2><p style="margin:0 0 12px;font-size:.8rem;color:var(--text-muted)">'+d.users.length+' of '+d.max+' allowed. Only you (super admin) can add or remove admins.</p><div id="lt-ulist">';
+h+=d.users.length?d.users.map(function(u){return '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)"><span>'+esc(u.username)+'</span><button type="button" class="btn btn-danger btn-sm" data-rm="'+esc(u.username)+'">Remove</button></div>';}).join(''):'<p style="font-size:.82rem;color:var(--text-muted)">No other admins yet.</p>';
+h+='</div><form id="lt-add-form" autocomplete="off" style="margin-top:14px">'+fg('New admin username','<input id="lt-add-un" class="input-field" required minlength="3" maxlength="32" autocomplete="off">')+fg('Password (10+ characters)','<input id="lt-add-pw" class="input-field" type="password" required minlength="10" autocomplete="new-password">')+'<p id="lt-add-msg" role="status" style="min-height:1.2em;margin:0 0 10px;font-size:.82rem"></p><button class="btn btn-supabase" type="submit">Add admin</button></form>'
++'<form id="lt-max-form" style="margin-top:22px">'+fg('Maximum number of other admins (0-20)','<input id="lt-max" class="input-field" type="number" min="0" max="20" value="'+d.max+'" required>')+'<p id="lt-max-msg" role="status" style="min-height:1.2em;margin:0 0 10px;font-size:.82rem"></p><button class="btn btn-secondary" type="submit">Save maximum</button></form>';
+}
+box.innerHTML=h;
+document.getElementById('lt-un-form').addEventListener('submit',function(e){e.preventDefault();api('/api/admin/change-username',{method:'POST',body:JSON.stringify({username:document.getElementById('lt-un-new').value,current:document.getElementById('lt-un-pw').value})}).then(function(r){say('lt-un-msg','Username changed. Use it next time you sign in.',true);load();}).catch(function(x){say('lt-un-msg',x.message,false);});});
+if(me.role==='super'){
+document.getElementById('lt-add-form').addEventListener('submit',function(e){e.preventDefault();api('/api/admin/users',{method:'POST',body:JSON.stringify({username:document.getElementById('lt-add-un').value,password:document.getElementById('lt-add-pw').value})}).then(function(){load();}).catch(function(x){say('lt-add-msg',x.message,false);});});
+document.getElementById('lt-max-form').addEventListener('submit',function(e){e.preventDefault();api('/api/admin/users-max',{method:'POST',body:JSON.stringify({max:document.getElementById('lt-max').value})}).then(function(){load();}).catch(function(x){say('lt-max-msg',x.message,false);});});
+document.getElementById('lt-ulist').addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-rm]');if(!b)return;var n=b.getAttribute('data-rm');if(!confirm('Remove admin '+n+'?'))return;api('/api/admin/users/'+encodeURIComponent(n),{method:'DELETE'}).then(load).catch(function(x){alert(x.message);});});
+}
+}
+function load(){api('/api/admin/me').then(function(m){me=m;return m.role==='super'?api('/api/admin/users'):{users:[],max:m.max};}).then(render).catch(function(e){box.textContent='Could not load account settings: '+e.message;});}
+var nb=document.querySelector('[data-tab="tab-settings"]');if(nb)nb.addEventListener('click',load);
+})();
+</script>
+<script id="lt-cat-js">
+(function(){
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function api(u,o){o=o||{};o.credentials='same-origin';o.headers=Object.assign({'Accept':'application/json','Content-Type':'application/json'},o.headers||{});return fetch(u,o).then(function(r){return r.json().catch(function(){return {};}).then(function(d){if(!r.ok)throw new Error(d.detail||d.error||('Error '+r.status));return d;});});}
+var rows=[],ov=null;
+function setup(){
+  if(document.getElementById('lt-cat-btn'))return true;
+  var h3=[].slice.call(document.querySelectorAll('h3.panel-title')).filter(function(e){return /Catalog Inventory/i.test(e.textContent);})[0];
+  if(!h3)return false;
+  var b=document.createElement('button');b.id='lt-cat-btn';b.type='button';b.className='btn btn-secondary btn-sm';b.textContent='Catalog table';b.style.marginLeft='10px';
+  h3.parentNode.appendChild(b);b.addEventListener('click',openIt);return true;
+}
+function table(){
+  var h='<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:.8rem"><thead><tr style="text-align:left"><th style="padding:6px">#</th><th style="padding:6px">Photo</th><th style="padding:6px">Name</th><th style="padding:6px">Model</th><th style="padding:6px">Spec</th><th style="padding:6px">Size</th><th style="padding:6px">Photo path</th><th></th></tr></thead><tbody>';
+  rows.forEach(function(r,i){
+    function inp(f,w){return '<td style="padding:4px"><input data-i="'+i+'" data-f="'+f+'" class="input-field" style="min-width:'+w+'px;padding:6px 8px" value="'+esc(r[f])+'"></td>';}
+    h+='<tr style="border-top:1px solid var(--border,#ddd)"><td style="padding:6px">'+(i+1)+'</td><td style="padding:4px">'+(r.img?'<img src="'+esc(r.img)+'" alt="" style="width:44px;height:44px;object-fit:cover;border-radius:6px;display:block">':'')+'</td>'+inp('name',150)+inp('model',90)+inp('spec',170)+inp('size',80)+inp('img',170)+'<td style="padding:4px"><button type="button" class="btn btn-danger btn-sm" data-del="'+i+'">Delete</button></td></tr>';
+  });
+  return h+'</tbody></table></div>'+(rows.length?'':'<p style="padding:14px;color:var(--text-muted,#667)">No catalog items yet.</p>');
+}
+function draw(){var t=ov.querySelector('#lt-cat-body');var sx=t.scrollTop;t.innerHTML=table();t.scrollTop=sx;}
+function say(m,ok){var e=ov.querySelector('#lt-cat-msg');e.style.color=ok?'#15803d':'#b91c1c';e.textContent=m;}
+function close(){if(ov){ov.remove();ov=null;}}
+function openIt(){
+  if(ov)return;
+  ov=document.createElement('div');ov.style.cssText='position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:12px';
+  ov.innerHTML='<div style="background:var(--surface-elevated,#fff);color:var(--text,#111);width:100%;max-width:1100px;max-height:92vh;border-radius:10px;display:flex;flex-direction:column;overflow:hidden"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--border,#ddd)"><h3 class="panel-title" style="margin:0">Catalog table (What We Do page)</h3><button type="button" id="lt-cat-x" class="btn btn-secondary btn-sm">Close</button></div><div id="lt-cat-body" style="padding:10px 12px;overflow:auto;flex:1">Loading...</div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 16px;border-top:1px solid var(--border,#ddd)"><button type="button" id="lt-cat-add" class="btn btn-secondary">Add item</button><button type="button" id="lt-cat-save" class="btn btn-supabase">Save all</button><span id="lt-cat-msg" role="status" style="font-size:.82rem"></span></div></div>';
+  document.body.appendChild(ov);
+  ov.addEventListener('click',function(e){
+    if(e.target===ov||e.target.id==='lt-cat-x'){close();return;}
+    if(e.target.id==='lt-cat-add'){rows.push({img:'',name:'',model:'',spec:'',size:''});draw();return;}
+    var d=e.target.getAttribute&&e.target.getAttribute('data-del');
+    if(d!==null&&d!==undefined&&e.target.hasAttribute('data-del')){if(confirm('Delete this item?')){rows.splice(parseInt(d,10),1);draw();}return;}
+    if(e.target.id==='lt-cat-save'){
+      var items=rows.filter(function(r){return String(r.name||'').trim();});
+      say('Saving...',true);
+      api('/api/admin/catalog',{method:'POST',body:JSON.stringify(items)}).then(function(r){rows=items;draw();say('Saved '+r.count+' item(s). The What We Do page is updated.',true);}).catch(function(x){say(x.message,false);});
+    }
+  });
+  ov.addEventListener('input',function(e){var i=e.target.getAttribute&&e.target.getAttribute('data-i');if(i===null||i===undefined)return;rows[parseInt(i,10)][e.target.getAttribute('data-f')]=e.target.value;});
+  api('/api/admin/catalog').then(function(l){return (Array.isArray(l)&&l.length)?l:fetch('/assets/catalog/catalog.json').then(function(r){return r.ok?r.json():[];}).catch(function(){return [];});}).then(function(l){rows=(Array.isArray(l)?l:[]).map(function(x){return {img:x.img||'',name:x.name||'',model:x.model||'',spec:x.spec||'',size:x.size||''};});draw();}).catch(function(e){ov.querySelector('#lt-cat-body').textContent='Could not load: '+e.message;});
+}
+var tries=0;(function go(){if(!setup()&&++tries<40)setTimeout(go,500);})();
+})();
+</script>
+</body>
 </html>

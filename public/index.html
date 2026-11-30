@@ -1288,27 +1288,6 @@ window.addEventListener('scroll',function(){if(!t){t=true;requestAnimationFrame(
 </details>
 <section class="lt-loop" aria-labelledby="lt-loop-title">
   <h2 id="lt-loop-title">Want to stay in the loop?</h2>
-  <p>Contact us on WhatsApp for the latest deals, product news and more from LEARNOTECH.</p>
-  <a class="lt-pill" href="https://wa.me/263783060943?text=Hello%2C%20please%20keep%20me%20updated%20about%20your%20latest%20deals%20and%20news." target="_blank" rel="noopener noreferrer">Message us on WhatsApp</a>
-</section>
-<!-- /lt-cta -->
-<!-- lt-cta -->
-<section class="lt-banner" aria-labelledby="lt-banner-title">
-  <h2 id="lt-banner-title">Not sure what&rsquo;s wrong with your device?</h2>
-  <p class="lt-lead">Tell us the problem and get clear advice before you spend anything.</p>
-  <p class="lt-fine">Phones, laptops, tablets and smartwatches repaired in Chiredzi. Mon&ndash;Fri 08:00&ndash;17:00, Saturday 08:00&ndash;16:00.</p>
-  <a class="lt-pill" href="https://wa.me/263783060943?text=Hello%2C%20I%20need%20advice%20about%20a%20repair." target="_blank" rel="noopener noreferrer">Chat on WhatsApp</a>
-</section>
-<details class="lt-connect">
-  <summary>Stay connected with LEARNOTECH <svg viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="m2 4 4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
-  <div class="lt-connect-body">
-    <a href="tel:+263783060943"><b>Call</b>+263 783 060 943</a>
-    <a href="https://wa.me/263783060943" target="_blank" rel="noopener noreferrer"><b>WhatsApp</b>Chat with us</a>
-    <a href="https://www.google.com/maps/search/?api=1&amp;query=S.M.E+Center+Masasa+Road+Chiredzi" target="_blank" rel="noopener noreferrer"><b>Visit</b>S.M.E Center, Masasa Road, Chiredzi</a>
-  </div>
-</details>
-<section class="lt-loop" aria-labelledby="lt-loop-title">
-  <h2 id="lt-loop-title">Want to stay in the loop?</h2>
   <p>Sign up for the latest deals, product news and more from LEARNOTECH.</p>
   <form class="lt-form" id="lt-form">
     <input type="email" id="lt-email" placeholder="Enter your email here" aria-label="Email address" required autocomplete="email">
@@ -1372,7 +1351,6 @@ requestAnimationFrame(loop);
           <h2 class="footer-heading">Explore</h2>
           <nav class="footer-links" aria-label="Explore">
             
-            <a href="#home">Repair tools</a>
             <a href="adverts.html">Featured adverts</a>
             <a href="#accessories">Accessories shop</a>
             </nav>
@@ -1382,7 +1360,6 @@ requestAnimationFrame(loop);
           <nav class="footer-links" aria-label="Support">
             <a href="#contact">Contact us</a>
             <a href="https://wa.me/263783060943" target="_blank" rel="noopener noreferrer">Chat on WhatsApp</a>
-            <a href="admin.html">Manage adverts</a>
           </nav>
         </div>
         <div class="footer-column footer-business">
@@ -1859,27 +1836,6 @@ requestAnimationFrame(loop);
     })();
   </script>
   <script>
-    (() => {
-      const logoLink = document.querySelector(".topbar .brand");
-      if (!logoLink) return;
-      let taps = 0;
-      let resetTimer;
-      logoLink.addEventListener("click", (event) => {
-        event.preventDefault();
-        taps += 1;
-        window.clearTimeout(resetTimer);
-        if (taps >= 2) {
-          window.location.href = new URL("admin.html", window.location.href).href;
-          return;
-        }
-        resetTimer = window.setTimeout(() => {
-          taps = 0;
-          window.location.href = logoLink.href;
-        }, 650);
-      });
-    })();
-  </script>
-<script>
 (function () {
   var box = document.getElementById('hdr-search');
   if (!box) return;
@@ -2128,7 +2084,13 @@ body {
 </style>
 <!-- LT-FOOTER-FIX-END -->
 <script src="trolley.js" defer></script>
-<script id="tools-scroll-js">(function(){var s=document.querySelector(".tools-first");if(!s)return;var g=s.querySelector("div");var im=[].slice.call(s.querySelectorAll("img"));if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;function c(x){return x<0?0:x>1?1:x}function u(){var h=innerHeight,top=g.getBoundingClientRect().top;im.forEach(function(m,i){var p=c((h-top)/(h*0.6)-i*0.08);var e=1-Math.pow(1-p,3);var d=(i%2===0)?-1:1;m.style.opacity=e;m.style.transform="translate3d("+(d*(1-e)*160)+"px,"+((1-e)*140)+"px,0) rotate("+(d*(1-e)*8)+"deg) scale("+(0.85+0.15*e)+")"})}var q=false;function r(){if(q)return;q=true;requestAnimationFrame(function(){u();q=false})}addEventListener("scroll",r,{passive:true});addEventListener("resize",r);u()})();</script><script id="rv-fx-js">(function(){if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;var d=document,h=d.documentElement,all=[];function add(e,c,i,n){if(!e||e.classList.contains("rv-i"))return;e.classList.add("rv-i",c);e.style.setProperty("--d",((i%n)*0.1)+"s");all.push(e)}var secs=[].slice.call(d.querySelectorAll("main > section, footer")).filter(function(s){return !s.classList.contains("sx")});secs.forEach(function(s){var tools=s.classList.contains("tools-first");if(!tools){[].slice.call(s.querySelectorAll("*")).forEach(function(c){var cs=getComputedStyle(c);if((cs.display=="grid"||cs.display=="flex")&&c.children.length>1&&!c.closest(".rv-item")&&!c.matches("nav,.sx-nav")){var v=[].slice.call(c.children).filter(function(x){return x.tagName!="SCRIPT"&&x.tagName!="STYLE"});var k=v.filter(function(x){return x.offsetHeight>80&&x.offsetWidth>80});if(k.length>1&&k.length==v.length){k.forEach(function(x,i){x.classList.add("rv-item");add(x,i%3==0?"rv-l":i%3==1?"rv-u":"rv-r",i,5)})}}})}var n=0;[].slice.call(s.querySelectorAll(tools?"h2,p":"h1,h2,h3,h4,p,img,a[class*=btn],button")).forEach(function(e){if(e.closest(".rv-item")||e.classList.contains("rv-i"))return;var t=e.tagName;var c=/^H/.test(t)?"rv-head":t=="IMG"?"rv-img":(t=="A"||t=="BUTTON")?"rv-pop":"rv-fade";add(e,c,n++,4)})});var io=new IntersectionObserver(function(a){a.forEach(function(x){x.target.classList.toggle("rv-in",x.isIntersecting)})},{threshold:0.08,rootMargin:"0px 0px -8% 0px"});all.forEach(function(e){io.observe(e)});h.classList.add("rv-on");var bar=d.createElement("div");bar.className="rv-bar";d.body.appendChild(bar);var fp=d.querySelector(".fp-inner"),q=false;function u(){q=false;var m=h.scrollHeight-innerHeight;h.style.setProperty("--sp",m>0?Math.min(1,scrollY/m):0);if(fp){var r=fp.getBoundingClientRect();h.style.setProperty("--py",(((r.top+r.height/2-innerHeight/2)/innerHeight)*-40)+"px")}}addEventListener("scroll",function(){if(!q){q=true;requestAnimationFrame(u)}},{passive:true});addEventListener("resize",u);u()})();</script></body>
+<script id="tools-scroll-js">(function(){var s=document.querySelector(".tools-first");if(!s)return;var g=s.querySelector("div");var im=[].slice.call(s.querySelectorAll("img"));if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;function c(x){return x<0?0:x>1?1:x}function u(){var h=innerHeight,top=g.getBoundingClientRect().top;im.forEach(function(m,i){var p=c((h-top)/(h*0.6)-i*0.08);var e=1-Math.pow(1-p,3);var d=(i%2===0)?-1:1;m.style.opacity=e;m.style.transform="translate3d("+(d*(1-e)*160)+"px,"+((1-e)*140)+"px,0) rotate("+(d*(1-e)*8)+"deg) scale("+(0.85+0.15*e)+")"})}var q=false;function r(){if(q)return;q=true;requestAnimationFrame(function(){u();q=false})}addEventListener("scroll",r,{passive:true});addEventListener("resize",r);u()})();</script><script id="rv-fx-js">(function(){if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;var d=document,h=d.documentElement,all=[];function add(e,c,i,n){if(!e||e.classList.contains("rv-i"))return;e.classList.add("rv-i",c);e.style.setProperty("--d",((i%n)*0.1)+"s");all.push(e)}var secs=[].slice.call(d.querySelectorAll("main > section, footer")).filter(function(s){return !s.classList.contains("sx")});secs.forEach(function(s){var tools=s.classList.contains("tools-first");if(!tools){[].slice.call(s.querySelectorAll("*")).forEach(function(c){var cs=getComputedStyle(c);if((cs.display=="grid"||cs.display=="flex")&&c.children.length>1&&!c.closest(".rv-item")&&!c.matches("nav,.sx-nav")){var v=[].slice.call(c.children).filter(function(x){return x.tagName!="SCRIPT"&&x.tagName!="STYLE"});var k=v.filter(function(x){return x.offsetHeight>80&&x.offsetWidth>80});if(k.length>1&&k.length==v.length){k.forEach(function(x,i){x.classList.add("rv-item");add(x,i%3==0?"rv-l":i%3==1?"rv-u":"rv-r",i,5)})}}})}var n=0;[].slice.call(s.querySelectorAll(tools?"h2,p":"h1,h2,h3,h4,p,img,a[class*=btn],button")).forEach(function(e){if(e.closest(".rv-item")||e.classList.contains("rv-i"))return;var t=e.tagName;var c=/^H/.test(t)?"rv-head":t=="IMG"?"rv-img":(t=="A"||t=="BUTTON")?"rv-pop":"rv-fade";add(e,c,n++,4)})});var io=new IntersectionObserver(function(a){a.forEach(function(x){x.target.classList.toggle("rv-in",x.isIntersecting)})},{threshold:0.08,rootMargin:"0px 0px -8% 0px"});all.forEach(function(e){io.observe(e)});h.classList.add("rv-on");var bar=d.createElement("div");bar.className="rv-bar";d.body.appendChild(bar);var fp=d.querySelector(".fp-inner"),q=false;function u(){q=false;var m=h.scrollHeight-innerHeight;h.style.setProperty("--sp",m>0?Math.min(1,scrollY/m):0);if(fp){var r=fp.getBoundingClientRect();h.style.setProperty("--py",(((r.top+r.height/2-innerHeight/2)/innerHeight)*-40)+"px")}}addEventListener("scroll",function(){if(!q){q=true;requestAnimationFrame(u)}},{passive:true});addEventListener("resize",u);u()})();</script><script id="lt-admin-5tap">
+(function(){var els=document.querySelectorAll('.footer-bottom span'),t=null;for(var i=0;i<els.length;i++){if(/\u00a9|&copy;/.test(els[i].textContent)){t=els[i];break;}}
+if(!t)return;var n=0,tm;t.style.userSelect='none';t.style.webkitUserSelect='none';
+t.addEventListener('click',function(){n++;clearTimeout(tm);if(n>=5){n=0;location.href=location.origin+'/admin.html';return;}tm=setTimeout(function(){n=0;},2000);});})();
+</script>
+<script src="newsletter-popup.js" defer></script>
+</body>
 </html>
 
 

@@ -452,13 +452,13 @@ async function handle(req, res) {
     }
     if (req.method === 'POST' && pathname === '/api/admin/login') {
       const input = await readJson(req);
-      if (String(input.username ?? '') !== ADMIN_USER || !(await adminPasswordOk(input.password))) {
+      const __who = await adminLogin(input); if (!__who) {
         return fail(res, 401, 'Admin username or password is incorrect.');
       }
       const expiry = String(Date.now() + 12 * 60 * 60 * 1000);
       const signature = createHmac('sha256', SESSION_SECRET).update(expiry).digest('hex');
       const secure = IS_VERCEL || req.headers['x-forwarded-proto'] === 'https' ? '; Secure' : '';
-      return json(res, 200, { authenticated: true }, { 'Set-Cookie': `learnotech_session=${expiry}.${signature}; Path=/; HttpOnly; SameSite=Lax; Max-Age=43200${secure}` });
+      return json(res, 200, { authenticated: true }, { 'Set-Cookie': [`learnotech_session=${expiry}.${signature}; Path=/; HttpOnly; SameSite=Lax; Max-Age=43200${secure}`, whoCookie(__who, expiry, secure)] });
     }
     if (req.method === 'POST' && pathname === '/api/admin/change-password') {
       if (!requireAdmin(req, res)) return;
@@ -483,8 +483,10 @@ async function handle(req, res) {
       }
       return json(res, 200, { success: true });
     }
+    if ((pathname === '/api/catalog' || pathname === '/api/admin/catalog') && await catalogRoutes(req, res, pathname)) return;
+    if (pathname.startsWith('/api/admin/') && await adminUserRoutes(req, res, pathname)) return;
     if (req.method === 'POST' && pathname === '/api/admin/logout') {
-      return json(res, 200, { authenticated: false }, { 'Set-Cookie': 'learnotech_session=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0' });
+      return json(res, 200, { authenticated: false }, { 'Set-Cookie': ['learnotech_session=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0', 'learnotech_who=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0'] });
     }
     if (pathname.startsWith('/api/repair-content') || pathname.startsWith('/api/admin/repair-content')) { const rcm = await import('./repair-content.mjs'); if (await rcm.handleRepairContent(req, res, pathname, { db, USE_SUPABASE, SUPABASE_URL, SUPABASE_KEY, SUPABASE_BUCKET, UPLOAD_DIR, json, requireAdmin })) return; }
   if (req.method === 'GET' && pathname === '/api/adverts') {
@@ -948,7 +950,7 @@ function anTrackLocal(req, res, url) {
       const device = /ipad|tablet/i.test(ua) ? 'Tablet' : /mobi|android|iphone/i.test(ua) ? 'Mobile' : 'Desktop';
       const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
       const now = Date.now(), day = anDay(now);
-      db.prepare('INSERT INTO page_views (ts,day,path,ref,device,vid) VALUES (?,?,?,?,?,?)').run(now, day, p, ref, device, anHash(ip + '|' + ua + '|' + day));
+      db.prepare('INSERT INTO page_views (ts,day,path,ref,device,vid) VALUES (?,?,?,?,?,?)').run(now, day, p, ref, device, (/^[a-z0-9]{12,32}$/.test(String(url.searchParams.get('vid') || '')) ? String(url.searchParams.get('vid')) : anHash(ip + '|' + ua)));
     }
   } catch {}
   res.writeHead(204, { 'Cache-Control': 'no-store' }); res.end();
@@ -957,9 +959,9 @@ function anBuildLocal(url) {
   const days = Math.min(365, Math.max(1, parseInt(url.searchParams.get('days'), 10) || 30));
   const since = anDay(Date.now() - (days - 1) * 86400000);
   const all = (sql, ...a) => db.prepare(sql).all(...a).map(r => ({ name: r.name, n: Number(r.n) }));
-  const tot = db.prepare('SELECT COUNT(*) v, COUNT(DISTINCT vid) u FROM page_views WHERE day>=?').get(since);
-  const tod = db.prepare('SELECT COUNT(*) v, COUNT(DISTINCT vid) u FROM page_views WHERE day=?').get(anDay(Date.now()));
-  const map = {}; db.prepare('SELECT day, COUNT(*) v, COUNT(DISTINCT vid) u FROM page_views WHERE day>=? GROUP BY day').all(since).forEach(r => { map[r.day] = r; });
+  const tot = db.prepare('SELECT COUNT(DISTINCT vid || '|' || day) v, COUNT(DISTINCT vid) u FROM page_views WHERE day>=?').get(since);
+  const tod = db.prepare('SELECT COUNT(DISTINCT vid || '|' || day) v, COUNT(DISTINCT vid) u FROM page_views WHERE day=?').get(anDay(Date.now()));
+  const map = {}; db.prepare('SELECT day, COUNT(DISTINCT vid || '|' || day) v, COUNT(DISTINCT vid) u FROM page_views WHERE day>=? GROUP BY day').all(since).forEach(r => { map[r.day] = r; });
   const series = []; for (let i = days - 1; i >= 0; i--) { const d = anDay(Date.now() - i * 86400000); series.push({ day: d, views: map[d] ? Number(map[d].v) : 0, visitors: map[d] ? Number(map[d].u) : 0 }); }
   return { days, totals: { views: Number(tot.v), visitors: Number(tot.u), todayViews: Number(tod.v), todayVisitors: Number(tod.u) }, series,
     pages: all('SELECT path name, COUNT(*) n FROM page_views WHERE day>=? GROUP BY path ORDER BY n DESC LIMIT 10', since),
@@ -991,7 +993,7 @@ async function anTrack(req, res, url) {
           const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
           const now = Date.now(), day = anDay(now), x = anUA(ua);
           const country = String(req.headers['cf-ipcountry'] || req.headers['x-vercel-ip-country'] || req.headers['x-country-code'] || '').toUpperCase().slice(0, 2);
-          const row = { pv_id: pv, day, path: p, referrer: ref, utm_source: (qs.get('utm_source') || '').slice(0, 60), utm_medium: (qs.get('utm_medium') || '').slice(0, 60), utm_campaign: (qs.get('utm_campaign') || '').slice(0, 80), device: /ipad|tablet/i.test(ua) ? 'Tablet' : /mobi|android|iphone/i.test(ua) ? 'Mobile' : 'Desktop', browser: x.b, os: x.o, screen: (w && hh) ? (w + 'x' + hh) : '', language: g('l', 15), country, tz: g('tz', 40), visitor_id: anHash(ip + '|' + ua + '|' + day) };
+          const row = { pv_id: pv, day, path: p, referrer: ref, utm_source: (qs.get('utm_source') || '').slice(0, 60), utm_medium: (qs.get('utm_medium') || '').slice(0, 60), utm_campaign: (qs.get('utm_campaign') || '').slice(0, 80), device: /ipad|tablet/i.test(ua) ? 'Tablet' : /mobi|android|iphone/i.test(ua) ? 'Mobile' : 'Desktop', browser: x.b, os: x.o, screen: (w && hh) ? (w + 'x' + hh) : '', language: g('l', 15), country, tz: g('tz', 40), visitor_id: (/^[a-z0-9]{12,32}$/.test(g('vid', 32)) ? g('vid', 32) : anHash(ip + '|' + ua)) };
           await supabaseRest('/rest/v1/page_views', { method: 'POST', body: JSON.stringify(row) });
         }
       }
@@ -1001,11 +1003,212 @@ async function anTrack(req, res, url) {
   }
   res.writeHead(204, { 'Cache-Control': 'no-store' }); res.end();
 }
+async function anFromRows(days) {
+  const start = anDay(Date.now() - (days - 1) * 86400000), today = anDay(Date.now());
+  const cols = 'day,path,referrer,utm_source,utm_campaign,device,browser,os,country,tz,visitor_id,duration_s,created_at';
+  let rows = [];
+  for (let off = 0; off < 100000; off += 1000) {
+    const page = await supabaseRest(`/rest/v1/page_views?select=${cols}&day=gte.${start}&order=created_at.desc&limit=1000&offset=${off}`);
+    if (!Array.isArray(page)) break;
+    rows = rows.concat(page);
+    if (page.length < 1000) break;
+  }
+  const visits = new Set(), visitors = new Set(), todayV = new Set(), todayU = new Set(), perDay = {};
+  const G = { pages: new Map(), referrers: new Map(), campaigns: new Map(), devices: new Map(), browsers: new Map(), os: new Map(), countries: new Map(), timezones: new Map() };
+  const add = (g, name, key) => { if (!name) return; let s = g.get(name); if (!s) g.set(name, s = new Set()); s.add(key); };
+  const recent = [], seen = new Set();
+  let durSum = 0, durN = 0;
+  for (const r of rows) {
+    const day = String(r.day).slice(0, 10), k = r.visitor_id + '|' + day;
+    visits.add(k); visitors.add(r.visitor_id);
+    (perDay[day] = perDay[day] || { v: new Set(), u: new Set() }).v.add(k); perDay[day].u.add(r.visitor_id);
+    if (day === today) { todayV.add(k); todayU.add(r.visitor_id); }
+    add(G.pages, r.path, k); add(G.referrers, r.referrer, k);
+    add(G.campaigns, (r.utm_campaign || r.utm_source) ? (r.utm_campaign || r.utm_source) : '', k);
+    add(G.devices, r.device, k); add(G.browsers, r.browser, k); add(G.os, r.os, k);
+    add(G.countries, r.country, k); add(G.timezones, r.tz, k);
+    const d = Number(r.duration_s) || 0; if (d > 0) { durSum += d; durN++; }
+    if (!seen.has(k) && recent.length < 30) { seen.add(k); recent.push({ t: r.created_at, path: r.path, device: r.device, browser: r.browser, country: r.country, s: d }); }
+  }
+  const top = (g) => [...g.entries()].map(([name, s]) => ({ name, n: s.size })).sort((a, b) => b.n - a.n).slice(0, 10);
+  const series = [];
+  for (let i = days - 1; i >= 0; i--) { const d = anDay(Date.now() - i * 86400000), x = perDay[d]; series.push({ day: d, views: x ? x.v.size : 0, visitors: x ? x.u.size : 0 }); }
+  return { totals: { views: visits.size, visitors: visitors.size, todayViews: todayV.size, todayVisitors: todayU.size, avgDuration: durN ? Math.round(durSum / durN) : 0 }, series, pages: top(G.pages), referrers: top(G.referrers), campaigns: top(G.campaigns), devices: top(G.devices), browsers: top(G.browsers), os: top(G.os), countries: top(G.countries), timezones: top(G.timezones), recent };
+}
+const __anCache = new Map();
 async function anBuild(url) {
+  const key = String(url.searchParams.get('days') || '30');
+  const hit = __anCache.get(key);
+  if (hit && Date.now() - hit.t < 60000) return hit.v;
+  const v = await anBuildRaw(url);
+  __anCache.set(key, { t: Date.now(), v });
+  return v;
+}
+async function anBuildRaw(url) {
   if (!USE_SUPABASE) return anBuildLocal(url);
   const days = Math.min(365, Math.max(1, parseInt(url.searchParams.get('days'), 10) || 30));
-  const d = await supabaseRest('/rest/v1/rpc/analytics_summary', { method: 'POST', body: JSON.stringify({ p_days: days }) });
+  let d; try { d = await anFromRows(days); } catch (e) { console.warn('Unique stats failed, using fallback:', e.message); d = await supabaseRest('/rest/v1/rpc/analytics_summary', { method: 'POST', body: JSON.stringify({ p_days: days }) }); }
   return Object.assign({ days }, Array.isArray(d) ? d[0] : d);
+}
+// ---- multi-admin support (stored in admin_settings) ----
+async function setGet(key) {
+  try {
+    if (USE_SUPABASE) {
+      const r = await supabaseRest('/rest/v1/admin_settings?key=eq.' + encodeURIComponent(key) + '&select=value&limit=1');
+      return Array.isArray(r) && r[0] ? String(r[0].value) : null;
+    }
+    db.exec('CREATE TABLE IF NOT EXISTS admin_settings (key TEXT PRIMARY KEY, value TEXT NOT NULL, updated_at TEXT)');
+    const row = db.prepare('SELECT value FROM admin_settings WHERE key=?').get(key);
+    return row ? String(row.value) : null;
+  } catch (error) {
+    if (String(error && error.message || '').includes('admin_settings')) return null;
+    throw error;
+  }
+}
+async function setPut(key, value) {
+  const now = new Date().toISOString();
+  if (USE_SUPABASE) {
+    const ex = await supabaseRest('/rest/v1/admin_settings?key=eq.' + encodeURIComponent(key) + '&select=key&limit=1');
+    if (Array.isArray(ex) && ex.length) await supabaseRest('/rest/v1/admin_settings?key=eq.' + encodeURIComponent(key), { method: 'PATCH', body: JSON.stringify({ value, updated_at: now }) });
+    else await supabaseRest('/rest/v1/admin_settings', { method: 'POST', body: JSON.stringify({ key, value, updated_at: now }) });
+  } else {
+    db.exec('CREATE TABLE IF NOT EXISTS admin_settings (key TEXT PRIMARY KEY, value TEXT NOT NULL, updated_at TEXT)');
+    db.prepare('INSERT OR REPLACE INTO admin_settings (key, value, updated_at) VALUES (?, ?, ?)').run(key, value, now);
+  }
+}
+async function adminUsers() { try { const v = JSON.parse((await setGet('admin_users')) || '[]'); return Array.isArray(v) ? v : []; } catch { return []; } }
+async function superName() { return (await setGet('admin_username')) || ADMIN_USER; }
+async function adminMax() { const n = parseInt(await setGet('admin_max'), 10); return Number.isFinite(n) ? Math.min(20, Math.max(0, n)) : 3; }
+function whoSig(name, role, expiry) { return createHmac('sha256', SESSION_SECRET).update('who|' + name + '|' + role + '|' + expiry).digest('hex'); }
+function whoCookie(w, expiry, secure) {
+  const v = [Buffer.from(w.name, 'utf8').toString('base64url'), w.role, expiry, whoSig(w.name, w.role, expiry)].join('.');
+  return `learnotech_who=${v}; Path=/; HttpOnly; SameSite=Lax; Max-Age=43200${secure}`;
+}
+function adminWho(req) {
+  const p = cookieValue(req, 'learnotech_who').split('.');
+  if (p.length !== 4) return null;
+  let name; try { name = Buffer.from(p[0], 'base64url').toString('utf8'); } catch { return null; }
+  const role = p[1], expiry = p[2], sig = p[3];
+  if (!/^\d+$/.test(expiry) || Number(expiry) < Date.now() || !['super', 'admin'].includes(role) || !/^[a-f0-9]{64}$/.test(sig)) return null;
+  const exp = Buffer.from(whoSig(name, role, expiry), 'hex'), got = Buffer.from(sig, 'hex');
+  return got.length === exp.length && timingSafeEqual(got, exp) ? { name, role } : null;
+}
+async function adminCtx(req) {
+  if (!isAdmin(req)) return null;
+  return adminWho(req) || { name: await superName(), role: 'super' };
+}
+async function adminLogin(input) {
+  const un = String(input.username ?? '').trim().toLowerCase(), pw = input.password;
+  const sname = await superName();
+  if (un === sname.toLowerCase()) return (await adminPasswordOk(pw)) ? { name: sname, role: 'super' } : null;
+  const u = (await adminUsers()).find(x => String(x.username).toLowerCase() === un);
+  return u && verifyAdminHash(pw, u.hash) ? { name: u.username, role: 'admin' } : null;
+}
+async function catalogRoutes(req, res, pathname) {
+  const fs = await import('node:fs');
+  const file = join(ROOT, 'public', 'assets', 'catalog', 'catalog.json');
+  const readStatic = () => { try { const v = JSON.parse(fs.readFileSync(file, 'utf8')); return Array.isArray(v) ? v : null; } catch { return null; } };
+  const readSaved = async () => { try { const v = await setGet('catalog_json'); if (v) { const l = JSON.parse(v); if (Array.isArray(l)) return l; } } catch {} return null; };
+  if (pathname === '/api/catalog' && req.method === 'GET') {
+    const list = (await readSaved()) || readStatic();
+    if (!list) return fail(res, 404, 'Catalog not found.'), true;
+    return json(res, 200, list), true;
+  }
+  if (pathname === '/api/admin/catalog') {
+    if (!requireAdmin(req, res)) return true;
+    if (req.method === 'GET') return json(res, 200, (await readSaved()) || readStatic() || []), true;
+    if (req.method === 'POST') {
+      const input = await readJson(req);
+      const arr = Array.isArray(input) ? input : input.items;
+      if (!Array.isArray(arr) || arr.length > 500) return fail(res, 400, 'Invalid catalog data.'), true;
+      const t = (v, n) => String(v == null ? '' : v).trim().slice(0, n);
+      const clean = arr.map((x, i) => ({ n: i + 1, img: t(x && x.img, 400), name: t(x && x.name, 200), model: t(x && x.model, 200), spec: t(x && x.spec, 400), size: t(x && x.size, 200) })).filter(x => x.name);
+      try { await setPut('catalog_json', JSON.stringify(clean)); }
+      catch (error) { if (String(error && error.message || '').includes('admin_settings')) return fail(res, 503, 'Run the admin_settings SQL in Supabase first, then try again.'), true; throw error; }
+      return json(res, 200, { success: true, count: clean.length }), true;
+    }
+    return fail(res, 405, 'Method not allowed.'), true;
+  }
+  return false;
+}
+async function adminUserRoutes(req, res, pathname) {
+  const m = req.method;
+  const mine = ['/api/admin/me', '/api/admin/change-username', '/api/admin/users', '/api/admin/users-max', '/api/admin/change-password'].includes(pathname) || pathname.startsWith('/api/admin/users/');
+  if (!mine) return false;
+  if (!requireAdmin(req, res)) return true;
+  const who = await adminCtx(req);
+  const nameOk = /^[A-Za-z0-9_.-]{3,32}$/;
+  try {
+    if (pathname === '/api/admin/change-password') {
+      if (m !== 'POST' || who.role !== 'admin') return false;
+      const input = await readJson(req);
+      const current = String(input.current ?? ''), next = String(input.next ?? '');
+      const list = await adminUsers();
+      const u = list.find(x => String(x.username).toLowerCase() === who.name.toLowerCase());
+      if (!u || !verifyAdminHash(current, u.hash)) return fail(res, 400, 'Your current password is incorrect.'), true;
+      if (next.length < 10 || next.length > 200) return fail(res, 400, 'Use a new password of 10 to 200 characters.'), true;
+      if (next === current) return fail(res, 400, 'The new password must be different from the current one.'), true;
+      u.hash = hashAdminPassword(next);
+      await setPut('admin_users', JSON.stringify(list));
+      return json(res, 200, { success: true }), true;
+    }
+    if (pathname === '/api/admin/me' && m === 'GET') {
+      const users = await adminUsers();
+      return json(res, 200, { name: who.name, role: who.role, max: await adminMax(), count: users.length }), true;
+    }
+    if (pathname === '/api/admin/change-username' && m === 'POST') {
+      const input = await readJson(req);
+      const current = String(input.current ?? ''), un = String(input.username ?? '').trim();
+      if (!nameOk.test(un)) return fail(res, 400, 'Username must be 3-32 characters: letters, numbers, dot, dash or underscore.'), true;
+      const list = await adminUsers(), sname = await superName();
+      const taken = (un.toLowerCase() === sname.toLowerCase() && who.role !== 'super') || list.some(x => String(x.username).toLowerCase() === un.toLowerCase() && String(x.username).toLowerCase() !== who.name.toLowerCase());
+      if (taken) return fail(res, 400, 'That username is already taken.'), true;
+      if (who.role === 'super') {
+        if (!(await adminPasswordOk(current))) return fail(res, 400, 'Your current password is incorrect.'), true;
+        await setPut('admin_username', un);
+      } else {
+        const u = list.find(x => String(x.username).toLowerCase() === who.name.toLowerCase());
+        if (!u || !verifyAdminHash(current, u.hash)) return fail(res, 400, 'Your current password is incorrect.'), true;
+        u.username = un;
+        await setPut('admin_users', JSON.stringify(list));
+      }
+      const expiry = cookieValue(req, 'learnotech_session').split('.')[0];
+      const secure = IS_VERCEL || req.headers['x-forwarded-proto'] === 'https' ? '; Secure' : '';
+      return json(res, 200, { success: true, name: un }, { 'Set-Cookie': whoCookie({ name: un, role: who.role }, expiry, secure) }), true;
+    }
+    if (pathname === '/api/admin/users' || pathname === '/api/admin/users-max' || pathname.startsWith('/api/admin/users/')) {
+      if (who.role !== 'super') return fail(res, 403, 'Only the super admin can manage other admins.'), true;
+      const list = await adminUsers(), max = await adminMax();
+      if (pathname === '/api/admin/users' && m === 'GET') return json(res, 200, { users: list.map(u => ({ username: u.username, created: u.created })), max }), true;
+      if (pathname === '/api/admin/users' && m === 'POST') {
+        const input = await readJson(req);
+        const un = String(input.username ?? '').trim(), pw = String(input.password ?? '');
+        if (!nameOk.test(un)) return fail(res, 400, 'Username must be 3-32 characters: letters, numbers, dot, dash or underscore.'), true;
+        if (pw.length < 10 || pw.length > 200) return fail(res, 400, 'Use a password of 10 to 200 characters.'), true;
+        if (list.length >= max) return fail(res, 400, 'Maximum number of admins reached (' + max + ').'), true;
+        const sname = await superName();
+        if (un.toLowerCase() === sname.toLowerCase() || list.some(x => String(x.username).toLowerCase() === un.toLowerCase())) return fail(res, 400, 'That username is already taken.'), true;
+        list.push({ username: un, hash: hashAdminPassword(pw), created: new Date().toISOString() });
+        await setPut('admin_users', JSON.stringify(list));
+        return json(res, 201, { success: true }), true;
+      }
+      if (pathname.startsWith('/api/admin/users/') && m === 'DELETE') {
+        const un = decodeURIComponent(pathname.slice('/api/admin/users/'.length)).toLowerCase();
+        await setPut('admin_users', JSON.stringify(list.filter(x => String(x.username).toLowerCase() !== un)));
+        return json(res, 200, { success: true }), true;
+      }
+      if (pathname === '/api/admin/users-max' && m === 'POST') {
+        const input = await readJson(req), n = parseInt(input.max, 10);
+        if (!Number.isFinite(n) || n < 0 || n > 20) return fail(res, 400, 'Maximum must be a number from 0 to 20.'), true;
+        await setPut('admin_max', String(n));
+        return json(res, 200, { success: true, max: n }), true;
+      }
+    }
+  } catch (error) {
+    if (String(error && error.message || '').includes('admin_settings')) return fail(res, 503, 'Run the admin_settings SQL in Supabase first, then try again.'), true;
+    throw error;
+  }
+  return false;
 }
 export default handle;
 

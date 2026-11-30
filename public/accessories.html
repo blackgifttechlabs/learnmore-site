@@ -673,7 +673,6 @@ requestAnimationFrame(loop);
           <h2 class="footer-heading">Explore</h2>
           <nav class="footer-links" aria-label="Explore">
             
-            <a href="index.html">Repair tools</a>
             <a href="index.html#adverts">Featured adverts</a>
             <a href="accessories.html">Accessories shop</a>
             </nav>
@@ -683,7 +682,6 @@ requestAnimationFrame(loop);
           <nav class="footer-links" aria-label="Support">
             <a href="index.html#contact">Contact us</a>
             <a href="https://wa.me/263783060943" target="_blank" rel="noopener noreferrer">Chat on WhatsApp</a>
-            <a href="admin.html">Manage adverts</a>
           </nav>
         </div>
         <div class="footer-column footer-business">
@@ -1188,28 +1186,7 @@ requestAnimationFrame(loop);
 
     document.getElementById("year").textContent = new Date().getFullYear();
   </script>
-  <script>
-    (() => {
-      const logoLink = document.querySelector(".topbar .brand");
-      if (!logoLink) return;
-      let taps = 0;
-      let resetTimer;
-      logoLink.addEventListener("click", (event) => {
-        event.preventDefault();
-        taps += 1;
-        window.clearTimeout(resetTimer);
-        if (taps >= 2) {
-          window.location.href = new URL("admin.html", window.location.href).href;
-          return;
-        }
-        resetTimer = window.setTimeout(() => {
-          taps = 0;
-          window.location.href = logoLink.href;
-        }, 650);
-      });
-    })();
-  </script>
-<!-- LT-FOOTER-FIX-START -->
+  <!-- LT-FOOTER-FIX-START -->
 <style id="lt-footer-fix">
 html,
 body {
@@ -1498,7 +1475,13 @@ g.replaceChildren(f);
 .mac-card a.mac-wa{background:#25d366!important;color:#fff!important;margin-top:8px!important}
 .mac-card a.mac-wa:hover{background:#1ebe5d!important}
 </style>
-<!-- LT-MAC-BUTTONS-END --></body>
+<!-- LT-MAC-BUTTONS-END --><script id="lt-admin-5tap">
+(function(){var els=document.querySelectorAll('.footer-bottom span'),t=null;for(var i=0;i<els.length;i++){if(/\u00a9|&copy;/.test(els[i].textContent)){t=els[i];break;}}
+if(!t)return;var n=0,tm;t.style.userSelect='none';t.style.webkitUserSelect='none';
+t.addEventListener('click',function(){n++;clearTimeout(tm);if(n>=5){n=0;location.href=location.origin+'/admin.html';return;}tm=setTimeout(function(){n=0;},2000);});})();
+</script>
+<script src="newsletter-popup.js" defer></script>
+</body>
 </html>
 
 
